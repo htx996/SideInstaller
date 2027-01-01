@@ -1,7 +1,7 @@
-name: Cellular refresh (SDK 26 compatibility)
+name: SI Cellular login compatibility tests
 on:
   push:
-    branches: [ci/cellular-xcode26]
+    branches: [fix/cellular-login-20970]
   workflow_dispatch:
 
 permissions:
@@ -53,6 +53,21 @@ jobs:
           bash scripts/build-ipa.sh
           unzip -tq "$OUTPUT"
           shasum -a 256 "$OUTPUT"
+      - name: Verify cellular actions and app identity
+        if: matrix.target == 'ipa'
+        run: |
+          python3 - <<'PYTHON'
+          import json, plistlib, zipfile
+          with zipfile.ZipFile("build/SideInstaller-Cellular.ipa") as app:
+              root = "Payload/SideInstaller.app/"
+              info = plistlib.loads(app.read(root+"Info.plist"))
+              assert info["CFBundleIdentifier"] == "com.htx996.sideinstaller.cellular"
+              assert int(info["CFBundleVersion"]) > 2
+              actions = json.loads(app.read(root+"Metadata.appintents/extract.actionsdata"))["actions"]
+              for stage in ("Needs", "Prepare", "Finish"):
+                  assert actions[stage+"CellularRefreshIntent"]["isDiscoverable"]
+              print("Checked SI Cellular", info["CFBundleVersion"], "and all three cellular actions")
+          PYTHON
       - uses: actions/upload-artifact@v4
         if: matrix.target == 'ipa'
         with:
@@ -60,3 +75,19 @@ jobs:
           path: build/SideInstaller-Cellular.ipa
           if-no-files-found: error
           retention-days: 3
+
+  rust:
+    name: Sign-in cache migration and Rust regression tests
+    if: github.repository == 'htx996/SideInstaller'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      LOCKED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test app dependencies with local fixtures
+        run: bash scripts/test-rust.sh
