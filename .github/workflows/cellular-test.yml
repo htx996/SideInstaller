@@ -1,7 +1,7 @@
-name: Cellular refresh test
+name: Cellular refresh (SDK 26 compatibility)
 on:
   push:
-    branches: [ci/cellular-auto-refresh]
+    branches: [ci/cellular-xcode26]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         target: [simulator, ipa]
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -30,13 +30,6 @@ jobs:
       - name: Select Xcode and install build tools
         run: |
           set -euo pipefail
-          for app in /Applications/Xcode_27.1.app /Applications/Xcode_27.1_*.app /Applications/Xcode_27*.app; do
-            if [[ -d "$app" ]]; then
-              export DEVELOPER_DIR="$app/Contents/Developer"
-              echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-              break
-            fi
-          done
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           command -v xcodegen || brew install xcodegen
@@ -51,6 +44,7 @@ jobs:
         if: matrix.target == 'ipa'
         env:
           BUNDLE_ID: com.htx996.sideinstaller.cellular
+          MIN_IOS_SDK: "26.4"
           VERSION: "2.7.4"
           BUILD_NUMBER: ${{ github.run_number }}
           OUTPUT: build/SideInstaller-Cellular.ipa
@@ -62,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.target == 'ipa'
         with:
-          name: SideInstaller-Cellular-unsigned
+          name: SideInstaller-Cellular-SDK26-unsigned
           path: build/SideInstaller-Cellular.ipa
           if-no-files-found: error
           retention-days: 3
