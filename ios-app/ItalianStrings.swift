@@ -3,6 +3,9 @@ import Foundation
 /// Italian translations (same rules as `spanishStrings`).
 
 let italianStrings: [String: String] = [
+    "Preparing Anisette": "Preparazione di Anisette",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "Accesso interrotto nella fase %@. La connessione è scaduta o è stata chiusa. Controlla la rete e il registro attività prima di riprovare.",
 
     // MARK: - Shared
 

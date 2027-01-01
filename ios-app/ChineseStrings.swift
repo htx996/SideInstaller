@@ -5,6 +5,9 @@ import Foundation
 /// "revoke", and 你 for "you".
 
 let chineseStrings: [String: String] = [
+    "Preparing Anisette": "正在准备 Anisette",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "登录在“%@”阶段停止，连接超时或已断开。请先检查网络并查看活动日志，再决定是否重试。",
 
     // MARK: - Shared
 

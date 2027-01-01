@@ -912,6 +912,19 @@ impl RemoteV3AnisetteProvider {
         state: &mut AnisetteState,
         gs: Arc<GrandSlam>,
     ) -> Result<(), Report> {
+        // Includes the handshake, all writes and closing the socket. Keepalives
+        // must not extend this deadline. No user input is taken here.
+        info!("SI sign-in stage: provisioning");
+        timeout(Duration::from_secs(60), self.exchange(state, gs))
+            .await
+            .map_err(|_| report!("Anisette provisioning deadline exceeded"))?
+    }
+
+    async fn exchange(
+        &self,
+        state: &mut AnisetteState,
+        gs: Arc<GrandSlam>,
+    ) -> Result<(), Report> {
         let start_provisioning = gs.get_url("midStartProvisioning")?;
         let end_provisioning = gs.get_url("midFinishProvisioning")?;
 
@@ -934,18 +947,12 @@ impl RemoteV3AnisetteProvider {
         debug!("Connected to provisioning socket");
 
         loop {
-            let Some(msg) = ws_stream.next().await else {
-                continue;
-            };
-            let msg = msg.context("Failed to read anisette provisioning socket message")?;
-            if msg.is_close() {
-                bail!("Anisette provisioning socket closed unexpectedly");
-            }
+            let msg = next_provisioning_message(&mut ws_stream, Duration::from_secs(20)).await?;
             let msg = msg
                 .into_text()
                 .context("Failed to parse provisioning message")?;
 
-            debug!("Received provisioning message: {}", msg);
+            // These messages carry private data. Log only phase changes.
             let provision_msg: ProvisioningMessage =
                 serde_json::from_str(&msg).context("Unknown provisioning message")?;
 
@@ -1058,6 +1065,31 @@ impl RemoteV3AnisetteProvider {
 
         Ok(())
     }
+}
+
+// A terminated stream stays at None. Polling it again in a tight loop
+// prevents even the outer deadline from being polled.
+async fn next_provisioning_message<S>(stream: &mut S, idle: Duration) -> Result<Message, Report>
+where
+    S: futures_util::Stream<Item = Result<Message, tokio_tungstenite::tungstenite::Error>> + Unpin,
+{
+    timeout(idle, async {
+        loop {
+            let Some(frame) = stream.next().await else {
+                bail!("Anisette provisioning socket ended unexpectedly");
+            };
+            let msg = frame.context("Failed to read anisette provisioning socket message")?;
+            if msg.is_close() {
+                bail!("Anisette provisioning socket closed unexpectedly");
+            }
+            if !msg.is_ping() && !msg.is_pong() {
+                return Ok::<_, Report>(msg);
+            }
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .map_err(|_| report!("Anisette provisioning socket timed out"))?
 }
 
 #[derive(Deserialize)]
@@ -1531,6 +1563,35 @@ mod tests {
             .build()
             .unwrap()
             .block_on(future)
+    }
+
+    #[test]
+    fn provisioning_eof_returns_an_error_without_polling_again() {
+        let mut stream = futures_util::stream::empty();
+        let error = run(next_provisioning_message(&mut stream, Duration::from_secs(1))).unwrap_err();
+        assert!(error.to_string().contains("ended unexpectedly"));
+    }
+
+    #[test]
+    fn provisioning_silent_socket_times_out() {
+        let mut stream = futures_util::stream::pending();
+        let error = run(next_provisioning_message(&mut stream, Duration::from_millis(10))).unwrap_err();
+        assert!(error.to_string().contains("socket timed out"));
+    }
+
+    #[test]
+    fn provisioning_skips_keepalives_and_recognizes_close() {
+        let mut stream = futures_util::stream::iter([
+            Ok(Message::Ping(Default::default())),
+            Ok(Message::Pong(Default::default())),
+            Ok(Message::Text("next".into())),
+            Ok(Message::Close(None)),
+        ]);
+        let idle = Duration::from_secs(1);
+        let msg = run(next_provisioning_message(&mut stream, idle)).unwrap();
+        assert_eq!(msg.to_text().unwrap(), "next");
+        let error = run(next_provisioning_message(&mut stream, idle)).unwrap_err();
+        assert!(error.to_string().contains("closed unexpectedly"));
     }
 
     const ANDROID: u8 = b'A';

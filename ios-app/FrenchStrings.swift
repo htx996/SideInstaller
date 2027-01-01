@@ -4,6 +4,9 @@ import Foundation
 /// iOS's French UI terms.
 
 let frenchStrings: [String: String] = [
+    "Preparing Anisette": "Préparation d’Anisette",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "La connexion s’est arrêtée à l’étape %@. La connexion a été interrompue ou le délai a expiré. Vérifiez le réseau et le journal d’activité avant de réessayer.",
 
     // MARK: - Shared
 

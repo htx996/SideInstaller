@@ -5,6 +5,9 @@ import Foundation
 /// third-party UI names in English.
 
 let turkishStrings: [String: String] = [
+    "Preparing Anisette": "Anisette hazırlanıyor",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "Giriş %@ aşamasında durdu. Bağlantı zaman aşımına uğradı veya kapandı. Yeniden denemeden önce ağı ve etkinlik günlüğünü kontrol edin.",
 
     // MARK: - Shared
 

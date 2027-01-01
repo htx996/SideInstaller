@@ -340,6 +340,7 @@ where
         .await
         .map_err(|e| format!("login failed: {}", report_text(&e)))?;
     tracing::info!("{label}: login OK; opening developer session");
+    tracing::info!("SI sign-in stage: developer");
 
     let token = account
         .get_app_token("xcode.auth")

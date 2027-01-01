@@ -301,6 +301,7 @@ impl AppleAccount {
                     return Ok(());
                 }
                 LoginState::NeedsDevice2FA => {
+                    info!("SI sign-in stage: verification");
                     self.load_trusted_numbers().await;
                     self.send_trusted_device_2fa()
                         .await
@@ -923,6 +924,14 @@ impl AppleAccount {
     }
 
     async fn login_inner(&mut self, password: &str) -> Result<LoginState, Report> {
+        // Bound the network phase only. The interactive two-factor callback
+        // runs outside this future. Dropping it cancels the in-flight I/O.
+        tokio::time::timeout(std::time::Duration::from_secs(90), self.login_exchange(password))
+            .await
+            .map_err(|_| report!("Initial Apple sign-in deadline exceeded"))?
+    }
+
+    async fn login_exchange(&mut self, password: &str) -> Result<LoginState, Report> {
         let gs_service_url = self.grandslam_client.get_url("gsService")?;
         debug!("GrandSlam service URL: {}", gs_service_url);
 
@@ -955,6 +964,7 @@ impl AppleAccount {
         // `RemoteV3AnisetteProvider::refuse_identity`).
         let mut identities = 1;
         let (response, cpd) = loop {
+            info!("SI sign-in stage: anisette");
             let anisette_data = self
                 .anisette_generator
                 .get_anisette_data(self.grandslam_client.clone())
@@ -962,6 +972,7 @@ impl AppleAccount {
                 .context("Failed to get anisette data for login")?;
             let mut cpd = anisette_data.get_client_provided_data();
 
+            info!("SI sign-in stage: apple");
             debug!("Sending initial login request");
 
             let mut response = self

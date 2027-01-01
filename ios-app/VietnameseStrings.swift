@@ -5,6 +5,9 @@ import Foundation
 /// number, so singular and plural app-count strings are the same.
 
 let vietnameseStrings: [String: String] = [
+    "Preparing Anisette": "Đang chuẩn bị Anisette",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "Đăng nhập đã dừng ở bước %@. Kết nối đã hết thời gian chờ hoặc bị đóng. Hãy kiểm tra mạng và nhật ký hoạt động trước khi thử lại.",
 
     // MARK: - Shared
 

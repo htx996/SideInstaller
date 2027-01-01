@@ -5,6 +5,9 @@ import Foundation
 /// where natural (no お客様/あなた unless needed).
 
 let japaneseStrings: [String: String] = [
+    "Preparing Anisette": "Anisette を準備中",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "%@ でサインインが停止しました。接続がタイムアウトしたか、切断されました。ネットワークとアクティビティログを確認してから再試行してください。",
 
     // MARK: - Shared
 

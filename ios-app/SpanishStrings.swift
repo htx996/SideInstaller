@@ -5,6 +5,9 @@ import Foundation
 /// third-party UI names in English.
 
 let spanishStrings: [String: String] = [
+    "Preparing Anisette": "Preparando Anisette",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "El inicio de sesión se detuvo en %@. La conexión se cerró o agotó el tiempo de espera. Revisa la red y el registro de actividad antes de volver a intentarlo.",
 
     // MARK: - Shared
 

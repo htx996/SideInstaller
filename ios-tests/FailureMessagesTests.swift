@@ -6,6 +6,26 @@ import Testing
 @Suite("Failure messages")
 struct FailureMessagesTests {
 
+    @Test("A stuck sign-in stops server rotation, while Apple's refusal keeps its own message")
+    func stalledSignIn() {
+        for error in ["Initial Apple sign-in deadline exceeded", "Anisette provisioning deadline exceeded",
+                      "Anisette provisioning socket timed out", "Anisette provisioning socket ended unexpectedly",
+                      "Anisette provisioning socket closed unexpectedly", "operation timed out"] {
+            #expect(Engine.signInStalled("login failed: " + error))
+        }
+        #expect(!Engine.signInStalled("GrandSlam error during initial login request: -20970"))
+        #expect(!Engine.signInStalled("HTTP 429"))
+        #expect(!Engine.signInStalled("incorrect password"))
+    }
+
+    @Test("Only fixed sign-in stages can appear in the checklist")
+    func signInStages() {
+        #expect(Engine.SignInStage.fromEvent(" INFO core: SI sign-in stage: provisioning\n") == .provisioning)
+        #expect(Engine.SignInStage.fromEvent("SI sign-in stage: apple") == .apple)
+        #expect(Engine.SignInStage.fromEvent("SI sign-in stage: unknown input") == nil)
+        #expect(Engine.SignInStage.fromEvent("Logging in to Apple ID") == nil)
+    }
+
     // MARK: A signing request that never reached Apple
 
     /// The error of #217, as the report showed it.

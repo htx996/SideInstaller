@@ -7,6 +7,9 @@ import Foundation
 /// Uses the pt-BR terms iOS shows (Ajustes, Arquivos, Tela de Início).
 
 let portugueseStrings: [String: String] = [
+    "Preparing Anisette": "Preparando Anisette",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "O início de sessão parou em %@. A conexão expirou ou foi encerrada. Confira a rede e o registro de atividades antes de tentar novamente.",
 
     // MARK: - Shared
 

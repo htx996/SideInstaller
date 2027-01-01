@@ -7,7 +7,7 @@ use reqwest::{
 };
 use rootcause::prelude::*;
 use std::time::Duration;
-use tracing::{debug, warn};
+use tracing::{debug, info, warn};
 
 use crate::{SideloadError, anisette::AnisetteClientInfo, util::plist::PlistDataExtract};
 
@@ -120,9 +120,11 @@ impl GrandSlam {
         client: &reqwest::Client,
         base_headers: HeaderMap,
     ) -> Result<Dictionary, Report> {
+        info!("SI sign-in stage: apple");
         debug!("Fetching URL bag from GrandSlam");
         let resp = client
             .get(URL_BAG)
+            .timeout(Duration::from_secs(30))
             .headers(base_headers)
             .send()
             .await
@@ -327,6 +329,10 @@ impl GrandSlam {
     pub fn build_reqwest_client(debug: bool) -> Result<reqwest::Client, Report> {
         let cert = Certificate::from_der(APPLE_ROOT)?;
         let client = ClientBuilder::new()
+            // Cover the body too. No HTTP deadline runs while the owner
+            // is looking up a verification code or choosing a team.
+            .connect_timeout(Duration::from_secs(15))
+            .timeout(Duration::from_secs(40))
             .add_root_certificate(cert)
             .http1_title_case_headers()
             .danger_accept_invalid_certs(debug)

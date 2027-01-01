@@ -6,6 +6,9 @@ import Foundation
 /// Product and third-party UI names stay in English.
 
 let koreanStrings: [String: String] = [
+    "Preparing Anisette": "Anisette 준비 중",
+    "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
+        "%@ 단계에서 로그인이 중단되었습니다. 연결 시간이 초과되었거나 연결이 끊어졌습니다. 다시 시도하기 전에 네트워크와 활동 로그를 확인하세요.",
 
     // MARK: - Shared
 
