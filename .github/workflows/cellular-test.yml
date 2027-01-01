@@ -62,7 +62,7 @@ jobs:
               root = "Payload/SideInstaller.app/"
               info = plistlib.loads(app.read(root+"Info.plist"))
               assert info["CFBundleIdentifier"] == "com.htx996.sideinstaller.cellular"
-              assert int(info["CFBundleVersion"]) > 2
+              assert int(info["CFBundleVersion"]) > 4
               actions = json.loads(app.read(root+"Metadata.appintents/extract.actionsdata"))["actions"]
               for stage in ("Needs", "Prepare", "Finish"):
                   assert actions[stage+"CellularRefreshIntent"]["isDiscoverable"]
@@ -77,7 +77,7 @@ jobs:
           retention-days: 3
 
   rust:
-    name: Sign-in cache migration and Rust regression tests
+    name: Sign-in transport and Rust regression tests
     if: github.repository == 'htx996/SideInstaller'
     runs-on: macos-26
     timeout-minutes: 45

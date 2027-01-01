@@ -96,6 +96,11 @@ final class AppleSignInQueue {
     /// The sign-ins waiting, in order, each resumed when its turn comes.
     private var waiting: [(ticket: AppleSignInTicket, turn: CheckedContinuation<Void, Error>)] = []
 
+    /// An explicit install can wait for a certificate request already on
+    /// the wire, but shouldn't wait for another round of server selection.
+    var certificatesActive: Bool { current?.purpose == .certificates }
+    var installIsWaiting: Bool { waiting.contains { $0.ticket.purpose == .install } }
+
     nonisolated init(log: @escaping @Sendable (String) -> Void) {
         self.log = log
     }

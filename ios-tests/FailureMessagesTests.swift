@@ -26,6 +26,32 @@ struct FailureMessagesTests {
         #expect(Engine.SignInStage.fromEvent("Logging in to Apple ID") == nil)
     }
 
+    @Test("Opening Certificates without a session never queues a sign-in")
+    @MainActor
+    func certificatesRequireExplicitSignIn() {
+        let manager = CertManager()
+        manager.autoLoad()
+        #expect(!manager.isWorking)
+        #expect(!manager.hasLoaded)
+        #expect(manager.lastError == nil)
+    }
+
+    @Test("An install waiting for a certificate sign-in is visible until handoff")
+    @MainActor
+    func certificateQueueHandoff() async throws {
+        let queue = AppleSignInQueue { _ in }
+        let cert = try await queue.waitForTurn(.certificates, appleID: "test")
+        #expect(queue.certificatesActive)
+        let install = Task { @MainActor in try await queue.waitForTurn(.install, appleID: "test") }
+        for _ in 0..<100 where !queue.installIsWaiting { await Task.yield() }
+        #expect(queue.installIsWaiting)
+        queue.finished(cert)
+        let ticket = try await install.value
+        #expect(!queue.certificatesActive)
+        #expect(!queue.installIsWaiting)
+        queue.finished(ticket)
+    }
+
     // MARK: A signing request that never reached Apple
 
     /// The error of #217, as the report showed it.

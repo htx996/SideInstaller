@@ -118,8 +118,7 @@ final class CertManager: ObservableObject {
 
     private var engine: Engine { Engine.shared }
 
-    /// Limits `autoLoad` to one attempt, so a failed sign-in or dismissed 2FA
-    /// prompt doesn't come back every time the page opens.
+    /// Try to list certificates only once per existing session.
     private var didAutoLoad = false
 
     deinit {
@@ -146,11 +145,11 @@ final class CertManager: ObservableObject {
 
     // MARK: - Public actions
 
-    /// Loads certificates when the page opens. Does nothing if no Apple ID is
-    /// saved.
+    /// Opening the page must not start an Apple ID sign-in. A new sign-in
+    /// requires an explicit action such as Load certificates.
     @MainActor
     func autoLoad() {
-        guard !didAutoLoad, !hasLoaded, !isWorking, revokingID == nil else { return }
+        guard isSignedIn, !didAutoLoad, !hasLoaded, !isBusy else { return }
         guard !engine.normalizedAppleID.isEmpty, !engine.applePassword.isEmpty else { return }
         didAutoLoad = true
         loadCerts()
@@ -727,6 +726,13 @@ final class CertManager: ObservableObject {
                 if Engine.isAppleRateLimit(failure) {
                     engine.log("Certificates: Apple is rate-limiting sign-in (HTTP 429) — stopping.")
                     throw EngineError.message(Engine.appleRateLimitMessage)
+                }
+                if engine.appleSignIns.installIsWaiting {
+                    engine.log("Certificates: ending failed sign-in before another server, as Install is waiting.")
+                    throw EngineError.message(engine.anisetteSignInFailure(failures))
+                }
+                if Engine.signInStalled(failure) {
+                    throw EngineError.message(L("Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.", L("Certificates")))
                 }
                 // Apple refuses a reported device through every server alike;
                 // see `AnisetteServer.AppleRefusals`.
