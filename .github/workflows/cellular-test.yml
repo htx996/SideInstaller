@@ -1,7 +1,7 @@
-name: SI Cellular IPA and regression tests
+name: SI Cellular IPA and regression tests (Xcode 27)
 on:
   push:
-    branches: [fix/cellular-login-20970]
+    branches: [ci/cellular-275-xcode27]
   workflow_dispatch:
 
 permissions:
@@ -14,16 +14,34 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'htx996/SideInstaller'
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 90
     env:
+      XCODE_VERSION: "27.1"
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Select Xcode and install build tools
+      - name: Select Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=""
+          for candidate in "/Applications/Xcode_${XCODE_VERSION}.app" /Applications/Xcode_"${XCODE_VERSION}"_*.app; do
+            if [[ -d "$candidate" ]]; then app="$candidate"; break; fi
+          done
+          if [[ -z "$app" ]]; then
+            app="$(xcode-select -p)"
+            app="${app%/Contents/Developer}"
+            echo "::warning::Xcode $XCODE_VERSION isn't on this runner; building with $app"
+            ls -d /Applications/Xcode*.app
+          fi
+          echo "DEVELOPER_DIR=$app/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$app/Contents/Developer" xcodebuild -version
+
+      - name: Install build tools
         run: |
           set -euo pipefail
           xcodebuild -version
@@ -33,7 +51,7 @@ jobs:
       - name: Build unsigned test IPA with a separate app ID
         env:
           BUNDLE_ID: com.htx996.sideinstaller.cellular
-          MIN_IOS_SDK: "26.4"
+          MIN_IOS_SDK: "27.1"
           VERSION: "2.7.5"
           BUILD_NUMBER: ${{ github.run_number }}
           OUTPUT: build/SideInstaller-Cellular.ipa
@@ -58,7 +76,7 @@ jobs:
           PYTHON
       - uses: actions/upload-artifact@v4
         with:
-          name: SideInstaller-Cellular-SDK26-unsigned
+          name: SideInstaller-Cellular-SDK27-unsigned
           path: build/SideInstaller-Cellular.ipa
           if-no-files-found: error
           retention-days: 3
