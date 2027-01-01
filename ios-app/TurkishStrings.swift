@@ -5,6 +5,10 @@ import Foundation
 /// third-party UI names in English.
 
 let turkishStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "Önce SI Cellular ayarlarında hücresel yenilemeyi açın.",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "Başka bir işlem sürüyor. Bitmesini bekleyin ve kestirmeyi baştan çalıştırın.",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi bağlı. Hücresel kestirmeyi çalıştırmadan önce Wi-Fi bağlantısını kapatın.",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "Eşlenmiş aygıt LocalDevVPN üzerinden yanıt vermedi. Hücresel veriyi geri açıp etkinlik günlüğüne bakın.",
     "Preparing Anisette": "Anisette hazırlanıyor",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "Giriş %@ aşamasında durdu. Bağlantı zaman aşımına uğradı veya kapandı. Yeniden denemeden önce ağı ve etkinlik günlüğünü kontrol edin.",

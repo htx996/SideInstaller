@@ -31,7 +31,7 @@ struct NeedsCellularRefreshIntent: AppIntent {
 struct PrepareCellularRefreshIntent: AppIntent {
     static let title: LocalizedStringResource = "Prepare Cellular Refresh"
     static let description = IntentDescription(
-        "With LocalDevVPN connected and both Wi-Fi and mobile data off, open the device link. Always restore mobile data next, then pass this result to Finish Cellular Refresh.",
+        "Keep Wi-Fi off and LocalDevVPN connected. Turn off mobile data or use Airplane Mode to open the device link. Always restore mobile data next, then pass this result to Finish Cellular Refresh.",
         categoryName: "Sideloaded Apps", searchKeywords: ["cellular", "prepare", "LocalDevVPN"])
 
     @MainActor
@@ -39,12 +39,17 @@ struct PrepareCellularRefreshIntent: AppIntent {
         let result: String
         do {
             result = try await Shortcuts.run("Prepare Cellular Refresh") {
-                try await CellularRefresh.prepare()
+                do {
+                    return try await CellularRefresh.prepare()
+                } catch let problem as CellularRefreshSession.Problem {
+                    Engine.shared.log("Cellular refresh: preparation failed (\(problem.rawValue)). Restore mobile data next.")
+                    return problem.output
+                }
             }
         } catch {
             // Nonempty output even on failure. A thrown error would prevent
             // the following Set Cellular Data / Set Airplane Mode action.
-            result = "failed"
+            result = CellularRefreshSession.Problem.interrupted.output
         }
         return .result(value: result)
     }
@@ -53,7 +58,7 @@ struct PrepareCellularRefreshIntent: AppIntent {
 struct FinishCellularRefreshIntent: AppIntent, ForegroundContinuableIntent {
     static let title: LocalizedStringResource = "Finish Cellular Refresh"
     static let description = IntentDescription(
-        "After restoring mobile data, use the result of Prepare Cellular Refresh. Leave App empty to refresh all eligible apps, or choose one app.",
+        "Restore mobile data or turn off Airplane Mode first. Use the result of Prepare Cellular Refresh. Leave App empty to refresh all eligible apps, or choose one app.",
         categoryName: "Sideloaded Apps", searchKeywords: ["cellular", "refresh", "renew"])
 
     @Parameter(title: "Preparation Result")
@@ -96,43 +101,73 @@ private enum CellularRefresh {
         ShortcutError(L("Cellular refresh failed or expired. Restore mobile data and check the activity log."))
     }
 
-    static func check() throws {
-        try Shortcuts.requireNoInstall()
-        let engine = Engine.shared
-        let apps = SideloadedAppsManager.shared
-        guard allowed, !apps.isRefreshing, !apps.isWorking, !engine.isImportingPairing,
-              MobileDataMode.shared.prompt == nil else {
-            engine.log("Cellular refresh: check Settings > Cellular refresh in Shortcuts and wait for other operations to finish.")
-            throw unavailable
-        }
-        guard engine.hasPairingFile else {
-            throw ShortcutError(L("Pairing file missing — pairing must run first."))
-        }
-        guard localVPN else {
-            throw ShortcutError(L("LocalDevVPN isn't connected. Connect it, then try again."))
+    typealias Problem = CellularRefreshSession.Problem
+
+    static func error(_ problem: Problem) -> ShortcutError {
+        switch problem {
+        case .disabled: return ShortcutError(L("Enable cellular refresh in SI Cellular settings first."))
+        case .busy: return ShortcutError(L("Another task is running. Wait for it to finish, then run the whole shortcut."))
+        case .pairing: return ShortcutError(L("Pairing file missing — pairing must run first."))
+        case .wifi: return ShortcutError(L("Wi-Fi is still connected. Turn it off before running the cellular shortcut."))
+        case .vpn: return ShortcutError(L("LocalDevVPN isn't connected. Connect it, then try again."))
+        case .tunnel: return ShortcutError(L("The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log."))
+        case .interrupted: return unavailable
         }
     }
 
+    static func blocker() -> Problem? {
+        let engine = Engine.shared
+        let apps = SideloadedAppsManager.shared
+        if !allowed { return .disabled }
+        if engine.isRunning || apps.isRefreshing || apps.isWorking || engine.isImportingPairing ||
+            MobileDataMode.shared.prompt != nil { return .busy }
+        if !engine.hasPairingFile { return .pairing }
+        return nil
+    }
+
+    static func check() throws {
+        try Shortcuts.requireNoInstall()
+        if let problem = blocker() { throw error(problem) }
+        guard localVPN else { throw error(.vpn) }
+    }
+
     static func prepare() async throws -> String {
-        guard let id = session.begin() else { throw unavailable }
+        if let problem = blocker() { throw problem }
+        guard let id = session.begin() else { throw Problem.busy }
         do {
-            let deadline = ContinuousClock.now.advanced(by: .seconds(4))
+            let start = ContinuousClock.now
+            var previous: String?
             while true {
                 try Task.checkCancellation()
                 let links = NetworkStatus.links()
-                if !links.wifi && !links.mobileData && localVPN { break }
-                guard .now < deadline else {
-                    Engine.shared.log("Cellular refresh: Wi-Fi or mobile data still on, or LocalDevVPN unavailable.")
-                    throw unavailable
+                let vpn = localVPN
+                let state = "Wi-Fi=\(links.wifi), cellularInterface=\(links.mobileData), LocalDevVPN=\(vpn)"
+                if state != previous {
+                    Engine.shared.log("Cellular refresh: " + state)
+                    previous = state
                 }
-                try await Task.sleep(for: .milliseconds(200))
+                switch CellularRefreshSession.readiness(wifi: links.wifi, mobile: links.mobileData,
+                                                        localVPN: vpn, elapsed: start.duration(to: .now)) {
+                case .wait:
+                    try await Task.sleep(for: .milliseconds(200))
+                    continue
+                case .wifi: throw Problem.wifi
+                case .vpn: throw Problem.vpn
+                case .verify: break
+                }
+                break
             }
-            try check()
-            guard let tunnel = await Engine.shared.prepareCellularTunnel(),
-                  !Task.isCancelled, allowed, localVPN, session.prepared(id, tunnel: tunnel) else {
+            if let problem = blocker() { throw problem }
+            let tunnel = await Engine.shared.prepareCellularTunnel()
+            try Task.checkCancellation()
+            guard allowed else { throw Problem.disabled }
+            guard localVPN else { throw Problem.vpn }
+            guard !NetworkStatus.links().wifi else { throw Problem.wifi }
+            guard let tunnel, session.prepared(id, tunnel: tunnel) else {
                 Engine.shared.log("Cellular refresh: no verified tunnel before the deadline.")
-                throw unavailable
+                throw Problem.tunnel
             }
+            Engine.shared.log("Cellular refresh: paired device responded. Restore mobile data.")
             return id.uuidString
         } catch {
             session.end(id)
@@ -141,18 +176,23 @@ private enum CellularRefresh {
     }
 
     static func finish(_ result: String, refresh: () async throws -> String) async throws -> String {
-        guard let id = UUID(uuidString: result), let tunnel = session.consume(id) else {
+        let value = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let problem = Problem(output: value) { throw error(problem) }
+        guard let id = UUID(uuidString: value), let tunnel = session.consume(id) else {
+            Engine.shared.log("Cellular refresh: no matching live preparation. Run the whole shortcut within 45 seconds.")
             throw unavailable
         }
         defer { session.end(id) }
-        let deadline = ContinuousClock.now.advanced(by: .seconds(10))
+        // Rejoining a carrier after Airplane Mode can take longer than a data toggle.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(25))
         while true {
             try Task.checkCancellation()
             let links = NetworkStatus.links()
-            if (links.mobileData || links.wifi), await NetworkStatus.internetPath().status == .satisfied {
+            if (links.mobileData || links.wifi), localVPN, await NetworkStatus.internetPath().status == .satisfied {
+                Engine.shared.log("Cellular refresh: internet restored (\(links.summary)), LocalDevVPN connected.")
                 break
             }
-            guard .now < deadline else { throw offline }
+            guard .now < deadline else { throw (localVPN ? offline : error(.vpn)) }
             try await Task.sleep(for: .milliseconds(250))
         }
         try check()

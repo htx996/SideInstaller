@@ -6,6 +6,10 @@ import Foundation
 /// Product and third-party UI names stay in English.
 
 let koreanStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "SI Cellular 설정에서 셀룰러 갱신을 켜세요.",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "다른 작업이 실행 중입니다. 작업이 끝나면 단축어를 처음부터 실행하세요.",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi가 연결되어 있습니다. 셀룰러 단축어를 실행하기 전에 Wi-Fi를 끄세요.",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "페어링된 기기가 LocalDevVPN을 통해 응답하지 않았습니다. 셀룰러 데이터를 다시 켜고 활동 로그를 확인하세요.",
     "Preparing Anisette": "Anisette 준비 중",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "%@ 단계에서 로그인이 중단되었습니다. 연결 시간이 초과되었거나 연결이 끊어졌습니다. 다시 시도하기 전에 네트워크와 활동 로그를 확인하세요.",

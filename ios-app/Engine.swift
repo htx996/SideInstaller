@@ -4892,21 +4892,29 @@ final class Engine {
         guard hasPairingFile, deviceIPIsUsable() else { return nil }
         let path = pairingFilePath ?? PairingController.pairingFilePath()
         let ip = deviceHost
+        let deadline = ContinuousClock.now.advanced(by: .seconds(12))
         return await CellularRefreshSession.open(within: .seconds(12)) { reply in
             self.deviceQueue.async { [connection = self.connection] in
-                let links = NetworkStatus.links()
-                guard !links.wifi, !links.mobileData,
-                      Loopback.current(deviceIP: ip) == .localDevVPN else {
-                    reply(nil)
-                    return
+                // An old pdp_ip address can outlive the data switch. Only a
+                // live, paired device response verifies this session.
+                for attempt in 1...3 {
+                    guard ContinuousClock.now < deadline, !NetworkStatus.links().wifi,
+                          Loopback.current(deviceIP: ip) == .localDevVPN else { break }
+                    do {
+                        try connection.connect(deviceIP: ip, pairingFilePath: path)
+                        guard connection.tunnelAnswers() else { break }
+                        reply(connection.tunnelGeneration)
+                        return
+                    } catch let error as DeviceConnection.TunnelError where error.refusedOnMobileData {
+                        self.log("Cellular refresh: paired device refused the link while data was switching (attempt \(attempt)).")
+                        guard attempt < 3, ContinuousClock.now < deadline else { break }
+                        Thread.sleep(forTimeInterval: 0.6)
+                    } catch {
+                        self.log("Cellular refresh: device connection failed (\(error)).")
+                        break
+                    }
                 }
-                do {
-                    try connection.connect(deviceIP: ip, pairingFilePath: path)
-                    reply(connection.tunnelAnswers() ? connection.tunnelGeneration : nil)
-                } catch {
-                    self.log("Cellular refresh: device connection failed (\(error)).")
-                    reply(nil)
-                }
+                reply(nil)
             }
         }
     }

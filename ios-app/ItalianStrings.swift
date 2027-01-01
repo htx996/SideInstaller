@@ -3,6 +3,10 @@ import Foundation
 /// Italian translations (same rules as `spanishStrings`).
 
 let italianStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "Abilita il rinnovo tramite rete cellulare nelle impostazioni di SI Cellular.",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "È in corso un’altra attività. Attendi la fine, poi esegui di nuovo l’intero comando rapido.",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Il Wi-Fi è ancora connesso. Disattivalo prima di eseguire il comando rapido su rete cellulare.",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "Il dispositivo abbinato non ha risposto tramite LocalDevVPN. Riattiva i dati cellulare e controlla il registro attività.",
     "Preparing Anisette": "Preparazione di Anisette",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "Accesso interrotto nella fase %@. La connessione è scaduta o è stata chiusa. Controlla la rete e il registro attività prima di riprovare.",

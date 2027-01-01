@@ -5,6 +5,10 @@ import Foundation
 /// "revoke", and 你 for "you".
 
 let chineseStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "请先在 SI Cellular 设置中打开“允许快捷指令通过蜂窝网络续签”。",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "有其他任务正在运行。请等它结束后从头运行快捷指令。",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi 仍处于连接状态。请关闭 Wi-Fi 后再运行蜂窝续签快捷指令。",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "配对设备未通过 LocalDevVPN 响应。请恢复蜂窝数据并查看活动日志。",
     "Preparing Anisette": "正在准备 Anisette",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "登录在“%@”阶段停止，连接超时或已断开。请先检查网络并查看活动日志，再决定是否重试。",

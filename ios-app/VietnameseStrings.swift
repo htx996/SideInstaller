@@ -5,6 +5,10 @@ import Foundation
 /// number, so singular and plural app-count strings are the same.
 
 let vietnameseStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "Bật gia hạn bằng dữ liệu di động trong cài đặt SI Cellular.",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "Một tác vụ khác đang chạy. Hãy đợi tác vụ kết thúc rồi chạy lại toàn bộ phím tắt.",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi vẫn đang kết nối. Hãy tắt Wi-Fi trước khi chạy phím tắt dữ liệu di động.",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "Thiết bị đã ghép đôi không phản hồi qua LocalDevVPN. Hãy bật lại dữ liệu di động và xem nhật ký hoạt động.",
     "Preparing Anisette": "Đang chuẩn bị Anisette",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "Đăng nhập đã dừng ở bước %@. Kết nối đã hết thời gian chờ hoặc bị đóng. Hãy kiểm tra mạng và nhật ký hoạt động trước khi thử lại.",

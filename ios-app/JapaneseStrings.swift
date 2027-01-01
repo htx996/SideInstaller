@@ -5,6 +5,10 @@ import Foundation
 /// where natural (no お客様/あなた unless needed).
 
 let japaneseStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "SI Cellular の設定でモバイル通信での更新を有効にしてください。",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "別の処理が実行中です。終了後にショートカットを最初から実行してください。",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi に接続されています。モバイル通信のショートカットを実行する前に Wi-Fi をオフにしてください。",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "ペアリング済みのデバイスが LocalDevVPN 経由で応答しません。モバイル通信を復元し、アクティビティログを確認してください。",
     "Preparing Anisette": "Anisette を準備中",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "%@ でサインインが停止しました。接続がタイムアウトしたか、切断されました。ネットワークとアクティビティログを確認してから再試行してください。",

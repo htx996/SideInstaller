@@ -7,6 +7,10 @@ import Foundation
 /// Uses the pt-BR terms iOS shows (Ajustes, Arquivos, Tela de Início).
 
 let portugueseStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "Ative a renovação por dados móveis nos ajustes do SI Cellular.",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "Há outra tarefa em andamento. Aguarde o fim e execute o atalho inteiro novamente.",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "O Wi-Fi ainda está conectado. Desative-o antes de executar o atalho de dados móveis.",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "O dispositivo emparelhado não respondeu pelo LocalDevVPN. Reative os dados móveis e confira o registro de atividades.",
     "Preparing Anisette": "Preparando Anisette",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "O início de sessão parou em %@. A conexão expirou ou foi encerrada. Confira a rede e o registro de atividades antes de tentar novamente.",

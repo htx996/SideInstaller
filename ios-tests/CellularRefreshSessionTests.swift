@@ -4,6 +4,30 @@ import Testing
 
 @Suite("Cellular refresh handoff")
 struct CellularRefreshSessionTests {
+    @Test("An address on the cellular interface cannot veto a paired device check forever")
+    func switchingRadios() {
+        typealias Session = CellularRefreshSession
+        #expect(Session.readiness(wifi: false, mobile: false, localVPN: true, elapsed: .zero) == .verify)
+        #expect(Session.readiness(wifi: false, mobile: true, localVPN: true, elapsed: .seconds(1)) == .wait)
+        #expect(Session.readiness(wifi: false, mobile: true, localVPN: true, elapsed: .seconds(2)) == .verify)
+        for mobile in [true, false] {
+            #expect(Session.readiness(wifi: false, mobile: mobile, localVPN: false, elapsed: .seconds(3)) == .wait)
+            #expect(Session.readiness(wifi: false, mobile: mobile, localVPN: false, elapsed: .seconds(6)) == .vpn)
+            #expect(Session.readiness(wifi: true, mobile: mobile, localVPN: true, elapsed: .seconds(6)) == .wifi)
+        }
+    }
+
+    @Test("Preparation problems survive restoring the radio and cannot become session IDs")
+    func preparationProblems() {
+        typealias Problem = CellularRefreshSession.Problem
+        for problem in Problem.allCases {
+            #expect(Problem(output: problem.output) == problem)
+            #expect(UUID(uuidString: problem.output) == nil)
+        }
+        #expect(Problem(output: UUID().uuidString) == nil)
+        #expect(Problem(output: "failed:unknown") == nil)
+    }
+
     @Test("Wi-Fi and direct routes win. Cellular needs both opt-in and LocalDevVPN.")
     func routes() {
         for flags in 0..<32 {

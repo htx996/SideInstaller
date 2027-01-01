@@ -5,6 +5,10 @@ import Foundation
 /// third-party UI names in English.
 
 let spanishStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "Activa la renovación por datos móviles en los ajustes de SI Cellular.",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "Hay otra tarea en curso. Espera a que termine y ejecuta todo el atajo.",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "El Wi-Fi sigue conectado. Desactívalo antes de ejecutar el atajo de datos móviles.",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "El dispositivo enlazado no respondió a través de LocalDevVPN. Restablece los datos móviles y consulta el registro de actividad.",
     "Preparing Anisette": "Preparando Anisette",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "El inicio de sesión se detuvo en %@. La conexión se cerró o agotó el tiempo de espera. Revisa la red y el registro de actividad antes de volver a intentarlo.",

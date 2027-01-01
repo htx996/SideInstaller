@@ -4,6 +4,10 @@ import Foundation
 /// iOS's French UI terms.
 
 let frenchStrings: [String: String] = [
+    "Enable cellular refresh in SI Cellular settings first.": "Activez le renouvellement par réseau cellulaire dans les réglages de SI Cellular.",
+    "Another task is running. Wait for it to finish, then run the whole shortcut.": "Une autre tâche est en cours. Attendez sa fin et relancez le raccourci depuis le début.",
+    "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Le Wi-Fi est toujours connecté. Désactivez-le avant de lancer le raccourci cellulaire.",
+    "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "L’appareil jumelé n’a pas répondu via LocalDevVPN. Rétablissez les données cellulaires et consultez le journal d’activité.",
     "Preparing Anisette": "Préparation d’Anisette",
     "Sign-in stopped at %@. The connection timed out or closed. Check your network and the activity log before trying again.":
         "La connexion s’est arrêtée à l’étape %@. La connexion a été interrompue ou le délai a expiré. Vérifiez le réseau et le journal d’activité avant de réessayer.",

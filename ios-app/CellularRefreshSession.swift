@@ -14,6 +14,30 @@ struct CellularRefreshSession {
         return mobile && localVPN && allowed ? .cellular : .unavailable
     }
 
+    /// An interface with an address isn't proof that cellular data is usable.
+    /// Give the switch time to settle, then verify the paired tunnel itself.
+    enum Readiness: Equatable { case wait, verify, wifi, vpn }
+
+    static func readiness(wifi: Bool, mobile: Bool, localVPN: Bool, elapsed: Duration) -> Readiness {
+        if wifi { return elapsed < .seconds(6) ? .wait : .wifi }
+        if !localVPN { return elapsed < .seconds(6) ? .wait : .vpn }
+        if mobile && elapsed < .seconds(2) { return .wait }
+        return .verify
+    }
+
+    /// Carry only fixed reason codes across the offline step, never a raw
+    /// error, a device identifier or a user-supplied string.
+    enum Problem: String, Error, CaseIterable {
+        case disabled, busy, pairing, wifi, vpn, tunnel, interrupted
+
+        var output: String { "failed:" + rawValue }
+
+        init?(output: String) {
+            guard output.hasPrefix("failed:") else { return nil }
+            self.init(rawValue: String(output.dropFirst("failed:".count)))
+        }
+    }
+
     private enum Phase {
         case idle
         case opening(UUID)
