@@ -1,4 +1,4 @@
-name: SI Cellular login compatibility tests
+name: SI Cellular IPA and regression tests
 on:
   push:
     branches: [fix/cellular-login-20970]
@@ -14,12 +14,8 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'htx996/SideInstaller'
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [simulator, ipa]
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -34,14 +30,7 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           command -v xcodegen || brew install xcodegen
           rustc --version
-      - name: Run app and unit tests in simulator
-        if: matrix.target == 'simulator'
-        run: |
-          python3 scripts/check_translations.py --strict
-          python3 scripts/check_ffi_header.py
-          bash scripts/check-ios.sh
       - name: Build unsigned test IPA with a separate app ID
-        if: matrix.target == 'ipa'
         env:
           BUNDLE_ID: com.htx996.sideinstaller.cellular
           MIN_IOS_SDK: "26.4"
@@ -54,7 +43,6 @@ jobs:
           unzip -tq "$OUTPUT"
           shasum -a 256 "$OUTPUT"
       - name: Verify cellular actions and app identity
-        if: matrix.target == 'ipa'
         run: |
           python3 - <<'PYTHON'
           import json, plistlib, zipfile
@@ -69,25 +57,24 @@ jobs:
               print("Checked SI Cellular", info["CFBundleVersion"], "and all three cellular actions")
           PYTHON
       - uses: actions/upload-artifact@v4
-        if: matrix.target == 'ipa'
         with:
           name: SideInstaller-Cellular-SDK26-unsigned
           path: build/SideInstaller-Cellular.ipa
           if-no-files-found: error
           retention-days: 3
 
-  rust:
-    name: Sign-in transport and Rust regression tests
-    if: github.repository == 'htx996/SideInstaller'
-    runs-on: macos-latest
-    timeout-minutes: 45
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_PROFILE_DEV_DEBUG: "0"
-      LOCKED: "1"
-    steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Test app dependencies with local fixtures
+          clean: true
+      - name: Run app and unit tests in simulator
+        run: |
+          python3 scripts/check_translations.py --strict
+          python3 scripts/check_ffi_header.py
+          bash scripts/check-ios.sh
+      - name: Test Rust dependencies with local fixtures
+        env:
+          CARGO_INCREMENTAL: "0"
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          LOCKED: "1"
         run: bash scripts/test-rust.sh
