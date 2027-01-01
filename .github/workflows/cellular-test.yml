@@ -1,0 +1,68 @@
+name: Cellular refresh test
+on:
+  push:
+    branches: [ci/cellular-auto-refresh]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cellular-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'htx996/SideInstaller'
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [simulator, ipa]
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Xcode and install build tools
+        run: |
+          set -euo pipefail
+          for app in /Applications/Xcode_27.1.app /Applications/Xcode_27.1_*.app /Applications/Xcode_27*.app; do
+            if [[ -d "$app" ]]; then
+              export DEVELOPER_DIR="$app/Contents/Developer"
+              echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          command -v xcodegen || brew install xcodegen
+          rustc --version
+      - name: Run app and unit tests in simulator
+        if: matrix.target == 'simulator'
+        run: |
+          python3 scripts/check_translations.py --strict
+          python3 scripts/check_ffi_header.py
+          bash scripts/check-ios.sh
+      - name: Build unsigned test IPA with a separate app ID
+        if: matrix.target == 'ipa'
+        env:
+          BUNDLE_ID: com.htx996.sideinstaller.cellular
+          VERSION: "2.7.4"
+          BUILD_NUMBER: ${{ github.run_number }}
+          OUTPUT: build/SideInstaller-Cellular.ipa
+        run: |
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName SI Cellular' ios-app/Info.plist
+          bash scripts/build-ipa.sh
+          unzip -tq "$OUTPUT"
+          shasum -a 256 "$OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: matrix.target == 'ipa'
+        with:
+          name: SideInstaller-Cellular-unsigned
+          path: build/SideInstaller-Cellular.ipa
+          if-no-files-found: error
+          retention-days: 3
