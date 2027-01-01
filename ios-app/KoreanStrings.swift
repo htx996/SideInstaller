@@ -640,6 +640,9 @@ let koreanStrings: [String: String] = [
         "Apple이 암호를 확인하기 전에 로그인을 거부했습니다(오류 -29004, “possible environment mismatch”). Apple ID나 암호 문제가 아닙니다. Anisette 서버가 보낸 기기 정보를 Apple이 받아들이지 않았습니다. 나중에 다시 시도하거나, 설정 › Anisette 서버에서 다른 서버를 선택하거나, SideInstaller 업데이트를 확인하세요.",
     "Device IP": "기기 IP",
     "Advanced": "고급",
+    "Cellular refresh in Shortcuts": "단축어에서 셀룰러 데이터로 갱신",
+    "LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually.": "LocalDevVPN만 지원합니다. Prepare Cellular Refresh 실행 직후에는 실패해도 셀룰러 데이터를 다시 켜세요. 중단되면 직접 켜세요.",
+    "Cellular refresh failed or expired. Restore mobile data and check the activity log.": "셀룰러 갱신이 실패했거나 시간이 초과되었습니다. 셀룰러 데이터를 다시 켜고 활동 로그를 확인하세요.",
     "Refresh with profiles only": "프로파일만으로 갱신",
     "A refresh installs only a new provisioning profile, which saves space and time. When the new profile can't replace the old one, the app is signed and installed again as usual.":
         "갱신할 때 새 프로비저닝 프로파일만 설치하므로 공간과 시간이 절약됩니다. 새 프로파일이 기존 프로파일을 대신할 수 없으면 평소처럼 앱을 다시 서명하고 설치합니다.",

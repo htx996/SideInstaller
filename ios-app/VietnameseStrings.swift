@@ -723,6 +723,9 @@ let vietnameseStrings: [String: String] = [
         "Apple đã từ chối đăng nhập trước khi kiểm tra mật khẩu của bạn (lỗi -29004, “possible environment mismatch”). Vấn đề không nằm ở Apple ID hay mật khẩu của bạn: Apple không chấp nhận thông tin thiết bị mà máy chủ Anisette gửi. Hãy thử lại sau, chọn máy chủ khác trong Cài đặt › Máy chủ Anisette, hoặc kiểm tra bản cập nhật SideInstaller.",
     "Device IP": "IP thiết bị",
     "Advanced": "Nâng cao",
+    "Cellular refresh in Shortcuts": "Gia hạn qua dữ liệu di động trong Phím tắt",
+    "LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually.": "Chỉ hỗ trợ LocalDevVPN. Bật lại dữ liệu di động ngay sau Prepare Cellular Refresh kể cả khi thất bại. Nếu bị gián đoạn, hãy bật lại theo cách thủ công.",
+    "Cellular refresh failed or expired. Restore mobile data and check the activity log.": "Gia hạn thất bại hoặc đã hết thời gian. Hãy bật lại dữ liệu di động và kiểm tra nhật ký hoạt động.",
     "Refresh with profiles only": "Chỉ gia hạn bằng hồ sơ",
     "A refresh installs only a new provisioning profile, which saves space and time. When the new profile can't replace the old one, the app is signed and installed again as usual.":
         "Việc gia hạn chỉ cài một hồ sơ cấp phép mới, giúp tiết kiệm dung lượng và thời gian. Khi hồ sơ mới không thể thay cho hồ sơ cũ, ứng dụng sẽ được ký và cài đặt lại như thường lệ.",

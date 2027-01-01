@@ -726,6 +726,9 @@ let spanishStrings: [String: String] = [
         "Apple ha rechazado el inicio de sesión antes de comprobar tu contraseña (error -29004, “possible environment mismatch”). No es tu Apple ID ni tu contraseña: Apple no ha aceptado los datos del dispositivo enviados por el servidor Anisette. Inténtalo más tarde, elige otro servidor en Ajustes › Servidor Anisette o comprueba si hay una actualización de SideInstaller.",
     "Device IP": "IP del dispositivo",
     "Advanced": "Avanzado",
+    "Cellular refresh in Shortcuts": "Renovar con datos móviles en Atajos",
+    "LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually.": "Solo con LocalDevVPN. Reactiva los datos móviles justo después de Prepare Cellular Refresh, incluso si falla. Si se interrumpe, reactívalos manualmente.",
+    "Cellular refresh failed or expired. Restore mobile data and check the activity log.": "La renovación falló o caducó. Reactiva los datos móviles y consulta el registro de actividad.",
     "Refresh with profiles only": "Renovar solo con los perfiles",
     "A refresh installs only a new provisioning profile, which saves space and time. When the new profile can't replace the old one, the app is signed and installed again as usual.":
         "Una renovación instala solo un nuevo perfil de aprovisionamiento, lo que ahorra espacio y tiempo. Si el nuevo perfil no puede sustituir al anterior, la app se firma y se instala de nuevo como siempre.",

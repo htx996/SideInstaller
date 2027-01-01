@@ -698,6 +698,9 @@ let chineseStrings: [String: String] = [
         "Apple 在检查密码之前就拒绝了登录（错误 -29004，“possible environment mismatch”）。这与你的 Apple ID 或密码无关：Apple 没有接受 anisette 服务器发送的设备信息。请稍后再试，在“设置 › Anisette 服务器”中换一个服务器，或检查 SideInstaller 是否有更新。",
     "Device IP": "设备 IP",
     "Advanced": "高级",
+    "Cellular refresh in Shortcuts": "允许快捷指令通过蜂窝网络续签",
+    "LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually.": "仅支持 LocalDevVPN。执行 Prepare Cellular Refresh 后，无论是否成功，都要立即恢复蜂窝数据。若快捷指令中断，请手动恢复。",
+    "Cellular refresh failed or expired. Restore mobile data and check the activity log.": "蜂窝续签失败或已超时。请恢复蜂窝数据并查看活动日志。",
     "Refresh with profiles only": "仅用描述文件续签",
     "A refresh installs only a new provisioning profile, which saves space and time. When the new profile can't replace the old one, the app is signed and installed again as usual.":
         "续签时只安装新的描述文件，省空间也省时间。新描述文件无法替代旧的时，会照常重新签名并安装 App。",

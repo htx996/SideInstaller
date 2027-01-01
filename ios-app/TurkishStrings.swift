@@ -684,6 +684,9 @@ let turkishStrings: [String: String] = [
         "Apple, parolanı denetlemeden önce girişi reddetti (hata -29004, “possible environment mismatch”). Sorun Apple ID'nde ya da parolanda değil: Apple, anisette sunucusunun gönderdiği cihaz bilgilerini kabul etmedi. Daha sonra yeniden dene, Ayarlar › Anisette sunucusu'nda başka bir sunucu seç ya da SideInstaller güncellemesi olup olmadığına bak.",
     "Device IP": "Cihaz IP",
     "Advanced": "Gelişmiş",
+    "Cellular refresh in Shortcuts": "Kestirmeler ile hücresel veri üzerinden yenileme",
+    "LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually.": "Yalnızca LocalDevVPN. Prepare Cellular Refresh başarısız olsa bile hemen ardından hücresel veriyi açın. İşlem kesilirse elle açın.",
+    "Cellular refresh failed or expired. Restore mobile data and check the activity log.": "Yenileme başarısız oldu veya süresi doldu. Hücresel veriyi açıp etkinlik günlüğünü kontrol edin.",
     "Refresh with profiles only": "Yalnızca profillerle yenile",
     "A refresh installs only a new provisioning profile, which saves space and time. When the new profile can't replace the old one, the app is signed and installed again as usual.":
         "Yenileme yalnızca yeni bir sağlama profili yükler; bu da yerden ve zamandan tasarruf sağlar. Yeni profil eskisinin yerini alamıyorsa uygulama her zamanki gibi yeniden imzalanıp yüklenir.",

@@ -4103,6 +4103,12 @@ final class Engine {
     /// started in their place.
     @MainActor
     func ensureReachable() async throws {
+        if CellularRefreshSession.requiredTunnel != nil {
+            guard Loopback.current(deviceIP: deviceHost) == .localDevVPN else {
+                throw EngineError.message(L("LocalDevVPN isn't connected. Connect it, then try again."))
+            }
+            return
+        }
         await settleNetworkStatus()
         guard !directConnectionAvailable else { return }
         guard reach != .needsNetwork || loopbackIsNext else { throw EngineError.message(connectionAdvice) }
@@ -4819,6 +4825,32 @@ final class Engine {
         pairingStatus = L("connected")
     }
 
+    /// No prompt or internet access here. Keep blocking calls on deviceQueue.
+    /// The Shortcuts action returns even if an FFI call outlives its deadline.
+    @MainActor
+    func prepareCellularTunnel() async -> UUID? {
+        guard hasPairingFile, deviceIPIsUsable() else { return nil }
+        let path = pairingFilePath ?? PairingController.pairingFilePath()
+        let ip = deviceHost
+        return await CellularRefreshSession.open(within: .seconds(12)) { reply in
+            self.deviceQueue.async { [connection = self.connection] in
+                let links = NetworkStatus.links()
+                guard !links.wifi, !links.mobileData,
+                      Loopback.current(deviceIP: ip) == .localDevVPN else {
+                    reply(nil)
+                    return
+                }
+                do {
+                    try connection.connect(deviceIP: ip, pairingFilePath: path)
+                    reply(connection.tunnelAnswers() ? connection.tunnelGeneration : nil)
+                } catch {
+                    self.log("Cellular refresh: device connection failed (\(error)).")
+                    reply(nil)
+                }
+            }
+        }
+    }
+
     /// Opens the device link with `connect`, which is handed Device IP.
     ///
     /// This is where the backup connection comes in. While the direct route is
@@ -4830,6 +4862,14 @@ final class Engine {
     @MainActor
     private func openDeviceLink<T>(holding step: Step? = nil,
                                    _ connect: @escaping (_ deviceIP: String) throws -> T) async throws -> T {
+        // Dispatch queues don't inherit task locals. Carry this only into
+        // the current synchronous call, never into another user's operation.
+        if let expected = CellularRefreshSession.requiredTunnel {
+            let ip = deviceHost
+            return try await onDeviceQueue {
+                try CellularRefreshSession.$requiredTunnel.withValue(expected) { try connect(ip) }
+            }
+        }
         let direct = directConnectionAvailable
         do {
             return try await dialDeviceLink(connect)

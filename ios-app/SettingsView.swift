@@ -43,6 +43,7 @@ struct SettingsView: View {
     @State private var showReport = false
     /// Buttons, switches and messages make sounds; see `SoundEffects`.
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
+    @AppStorage(CellularRefreshSession.preference) private var cellularShortcuts = false
 
     private struct DeveloperModeNote {
         let text: String
@@ -62,6 +63,11 @@ struct SettingsView: View {
                 downloadsSection
                 anisetteSection
                 advancedSection
+                Section {
+                    Toggle(L("Cellular refresh in Shortcuts"), isOn: $cellularShortcuts)
+                } footer: {
+                    Text(L("LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually."))
+                }
                 logSection
             }
             .sheet(item: $editorTarget) { AccountEditor(target: $0) }

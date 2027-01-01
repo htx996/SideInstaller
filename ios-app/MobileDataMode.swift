@@ -295,6 +295,13 @@ final class MobileDataMode {
     /// turned off and waits until the iPhone is online again. The tunnel
     /// stays open meanwhile. Nothing otherwise.
     func requireInternet(_ need: MobileDataInternetNeed) async throws {
+        if CellularRefreshSession.requiredTunnel != nil {
+            let current = NetworkStatus.links()
+            guard current.mobileData || current.wifi else {
+                throw EngineError.message(L("SideInstaller can't reach Apple: this iPhone has no internet connection. Connect to Wi-Fi or turn on cellular data, then try again."))
+            }
+            return
+        }
         guard isOn, let action = MobileDataAction.current, !action.ended else { return }
         let links = NetworkStatus.links()
         guard !links.mobileData, !links.wifi else { return }

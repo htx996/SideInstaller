@@ -639,6 +639,9 @@ let japaneseStrings: [String: String] = [
         "Apple はパスワードを確認する前にサインインを拒否しました（エラー -29004、「possible environment mismatch」）。Apple ID やパスワードの問題ではありません。Anisette サーバーが送ったデバイス情報を Apple が受け付けませんでした。しばらくしてからもう一度試すか、「設定 › Anisette サーバー」で別のサーバーを選ぶか、SideInstaller のアップデートを確認してください。",
     "Device IP": "デバイス IP",
     "Advanced": "詳細設定",
+    "Cellular refresh in Shortcuts": "ショートカットでモバイル通信を使って更新",
+    "LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually.": "LocalDevVPN のみ対応。Prepare Cellular Refresh の直後に、失敗した場合もモバイルデータ通信をオンにしてください。中断した場合は手動でオンにしてください。",
+    "Cellular refresh failed or expired. Restore mobile data and check the activity log.": "更新に失敗したか、時間切れになりました。モバイルデータ通信をオンにしてアクティビティログを確認してください。",
     "Refresh with profiles only": "プロファイルのみで更新",
     "A refresh installs only a new provisioning profile, which saves space and time. When the new profile can't replace the old one, the app is signed and installed again as usual.":
         "更新時に新しいプロビジョニングプロファイルだけをインストールするので、容量と時間を節約できます。新しいプロファイルが古いものの代わりにならない場合は、通常どおりアプリを署名してインストールし直します。",

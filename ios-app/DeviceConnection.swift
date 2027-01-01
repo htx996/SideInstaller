@@ -37,6 +37,10 @@ final class DeviceConnection {
 
     var isConnected: Bool { adapter != nil && handshake != nil }
 
+    /// Read and invalidated on the device queue. Each successful replacement
+    /// calls disconnect() before installing the new adapter.
+    private(set) var tunnelGeneration = UUID()
+
     /// How the tunnel open now reached this iPhone.
     enum Route {
         /// With no VPN: `connectDirectLockdown`.
@@ -367,6 +371,14 @@ final class DeviceConnection {
     /// (`Engine.canMintLockdownRecord`).
     func connect(deviceIP: String, pairingFilePath: String, hostname: String = "SideInstaller",
                  allowLockdownMinting: Bool = true) throws {
+        // Prepared refreshes may only use the exact tunnel opened offline.
+        // Don't dial again or offer interactive recovery on a stale tunnel.
+        if let expected = CellularRefreshSession.requiredTunnel {
+            guard expected == tunnelGeneration, tunnelAnswers() else {
+                throw EngineError.message(L("Device link dropped — reconnect."))
+            }
+            return
+        }
         // Mobile Data Mode keeps the tunnel open while it answers: a new one
         // would be refused on mobile data alone. Only this iPhone's own, never
         // another iPhone's (Side by Side, the one caller that can't mint).
@@ -1281,6 +1293,7 @@ final class DeviceConnection {
     }
 
     func disconnect() {
+        tunnelGeneration = UUID()
         // End location simulation first; its handles use the tunnel.
         endLocationSimulation()
         debugHeartbeat?.stop()
