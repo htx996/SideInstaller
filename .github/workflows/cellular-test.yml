@@ -45,7 +45,7 @@ jobs:
         env:
           BUNDLE_ID: com.htx996.sideinstaller.cellular
           MIN_IOS_SDK: "26.4"
-          VERSION: "2.7.4"
+          VERSION: "2.7.5"
           BUILD_NUMBER: ${{ github.run_number }}
           OUTPUT: build/SideInstaller-Cellular.ipa
         run: |
@@ -62,7 +62,7 @@ jobs:
               root = "Payload/SideInstaller.app/"
               info = plistlib.loads(app.read(root+"Info.plist"))
               assert info["CFBundleIdentifier"] == "com.htx996.sideinstaller.cellular"
-              assert int(info["CFBundleVersion"]) > 4
+              assert int(info["CFBundleVersion"]) >= 7
               actions = json.loads(app.read(root+"Metadata.appintents/extract.actionsdata"))["actions"]
               for stage in ("Needs", "Prepare", "Finish"):
                   assert actions[stage+"CellularRefreshIntent"]["isDiscoverable"]
@@ -79,7 +79,7 @@ jobs:
   rust:
     name: Sign-in transport and Rust regression tests
     if: github.repository == 'htx996/SideInstaller'
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 45
     env:
       CARGO_INCREMENTAL: "0"

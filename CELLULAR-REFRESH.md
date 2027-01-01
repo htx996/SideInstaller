@@ -1,6 +1,6 @@
 # 蜂窝网络自动续签实验版
 
-基于 [SideInstaller by FrizzleM & Cyberfilo](https://github.com/FrizzleM/SideInstaller) 的 daaa913，见 [原许可](LICENSE.md)。这次修改为 [#296](https://github.com/FrizzleM/SideInstaller/issues/296) 新增三个快捷指令操作、设置开关、单次连接校验和测试。参考 [SideStore 的蜂窝数据切换思路](https://github.com/SideStore/SideStore/blob/develop/SideStore/Core/Shortcuts/CellularRefreshManager.swift)，使用 SideInstaller 自带的设备连接和签名流程。未引入 Minimuxer。
+基于 [SideInstaller by FrizzleM & Cyberfilo](https://github.com/FrizzleM/SideInstaller) 的 v2.7.5，见 [原许可](LICENSE.md)。这次修改为 [#296](https://github.com/FrizzleM/SideInstaller/issues/296) 新增三个快捷指令操作、设置开关、单次连接校验和测试。参考 [SideStore 的蜂窝数据切换思路](https://github.com/SideStore/SideStore/blob/develop/SideStore/Core/Shortcuts/CellularRefreshManager.swift)，使用 SideInstaller 自带的设备连接和签名流程。未引入 Minimuxer。
 
 ## 首次运行
 
@@ -26,6 +26,6 @@
 
 ## 登录排队修复测试版
 
-沿用官方 2.7.4 的登录配置和缓存选择逻辑，撤回第 3 版集成的未合并补丁 #297。未登录时打开「证书」不发起登录。需要证书列表时，点「加载证书」。如果手动加载证书已在进行，安装会等它结束。证书请求失败且有安装在排队时，证书页不再轮询其他服务。不会并行发送验证码。
+已合入官方 2.7.5 正式发布的登录修复（#297），同时保留蜂窝续签操作和登录阶段提示。未登录时打开「证书」不发起登录。需要证书列表时，点「加载证书」。如果手动加载证书已在进行，安装会等它结束。证书请求失败且有安装在排队时，证书页不再轮询其他服务。不会并行发送验证码。
 
 更新时沿用原 SI Cellular 的签名账户及应用标识，不删除官方版或清理登录记录。请先在 Wi-Fi 下直接从安装页操作，保持前台。登录步骤会显示当前网络阶段。若失败，请记录构建号、提示和脱敏错误行。不要分享密码、验证码、配对文件或完整账户信息。若仍收到 -20970，请停止重试。真机登录及蜂窝续签需要分别验证。
