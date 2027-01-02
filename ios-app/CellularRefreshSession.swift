@@ -6,6 +6,14 @@ struct CellularRefreshSession {
     static let preference = "allowCellularRefreshShortcuts"
     @TaskLocal static var requiredTunnel: UUID?
 
+    enum RefreshNetwork: String { case wifi, cellular, unavailable }
+
+    static func network(online: Bool, wifi: Bool, mobile: Bool, usesMobile: Bool) -> RefreshNetwork {
+        guard online else { return .unavailable }
+        if wifi { return usesMobile ? .unavailable : .wifi }
+        return mobile && usesMobile ? .cellular : .unavailable
+    }
+
     enum Route: Equatable { case normal, cellular, unavailable }
 
     static func route(wifi: Bool, direct: Bool, mobile: Bool, localVPN: Bool,

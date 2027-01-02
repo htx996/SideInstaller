@@ -657,10 +657,10 @@ final class SideloadedAppsManager: ObservableObject {
                 let outcome = RefreshOutcome(jobs: jobs)
                 // Read the device again, so the days on screen are the new ones.
                 if refreshed > 0 {
-                    if CellularRefreshSession.requiredTunnel != nil {
-                        // Finish is followed immediately by Disconnect VPN. Do not
+                    if !showsFailure {
+                        // Shortcuts may disconnect the VPN immediately. Do not
                         // leave a separate Task reading through that same tunnel.
-                        await reloadCellularInventory { try await self.performLoad() }
+                        await reloadShortcutInventory { try await self.performLoad() }
                     } else {
                         isRefreshing = false   // the regular page load takes over
                         load(quiet: true)
@@ -677,14 +677,14 @@ final class SideloadedAppsManager: ObservableObject {
 
     /// Keep the verified tunnel and the shortcut's background time until the
     /// final read has returned. A failed read cannot undo an installed profile.
-    func reloadCellularInventory(_ read: () async throws -> Void) async {
+    func reloadShortcutInventory(_ read: () async throws -> Void) async {
         guard !Task.isCancelled else { return }
         isWorking = true
         defer { isWorking = false }
         do {
             try await MobileDataMode.quietly { try await read() }
         } catch {
-            engine.log("Cellular refresh: could not update the app list after signing (\(Self.text(for: error))).")
+            engine.log("Shortcuts: could not update the app list after signing (\(Self.text(for: error))).")
         }
     }
 

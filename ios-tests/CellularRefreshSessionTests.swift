@@ -4,6 +4,21 @@ import Testing
 
 @Suite("Cellular refresh handoff")
 struct CellularRefreshSessionTests {
+    @Test("The scheduled shortcuts never both run or enable data from a stale address")
+    func scheduledNetworks() {
+        for mask in 0..<16 {
+            let online = mask & 1 != 0, wifi = mask & 2 != 0
+            let mobile = mask & 4 != 0, usesMobile = mask & 8 != 0
+            let mode = CellularRefreshSession.network(online: online, wifi: wifi,
+                                                       mobile: mobile, usesMobile: usesMobile)
+            switch mask {
+            case 3, 7: #expect(mode.rawValue == "wifi")
+            case 13: #expect(mode.rawValue == "cellular")
+            default: #expect(mode.rawValue == "unavailable")
+            }
+        }
+    }
+
     @Test("An address on the cellular interface cannot veto a paired device check forever")
     func switchingRadios() {
         typealias Session = CellularRefreshSession
@@ -174,7 +189,7 @@ struct CellularRefreshSessionTests {
             #expect(state.prepared(id, tunnel: tunnel) == true)
             #expect(state.consume(id) == tunnel)
             await CellularRefreshSession.$requiredTunnel.withValue(tunnel) {
-                await manager.reloadCellularInventory {
+                await manager.reloadShortcutInventory {
                     #expect(manager.isWorking)
                     await Task.yield()
                     #expect(CellularRefreshSession.requiredTunnel == tunnel)
@@ -192,10 +207,10 @@ struct CellularRefreshSessionTests {
     @Test("An interrupted read after signing releases inventory ownership")
     func interruptedRead() async {
         let manager = SideloadedAppsManager()
-        await manager.reloadCellularInventory { throw CancellationError() }
+        await manager.reloadShortcutInventory { throw CancellationError() }
         #expect(!manager.isWorking)
         var completed = false
-        await manager.reloadCellularInventory { completed = true }
+        await manager.reloadShortcutInventory { completed = true }
         #expect(completed)
         #expect(!manager.isWorking)
     }

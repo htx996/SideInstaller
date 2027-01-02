@@ -2,6 +2,30 @@ import AppIntents
 import Foundation
 import Network
 
+/// A stable value for an If action before either shortcut touches the VPN.
+/// Only an online mobile path may enter the data-off/data-on sequence.
+/// A stale pdp_ip address by itself is not evidence that data was enabled.
+struct RefreshNetworkIntent: AppIntent {
+    static let title: LocalizedStringResource = "Get Refresh Network"
+    static let description = IntentDescription(
+        "Returns wifi, cellular or unavailable before a scheduled refresh. Does not switch networks.",
+        categoryName: "Sideloaded Apps", searchKeywords: ["refresh", "Wi-Fi", "cellular"])
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        let network = try await Shortcuts.run("Get Refresh Network") {
+            let path = await NetworkStatus.internetPath()
+            let links = NetworkStatus.links()
+            let mode = CellularRefreshSession.network(
+                online: path.status == .satisfied, wifi: links.wifi,
+                mobile: links.mobileData, usesMobile: path.usesInterfaceType(.cellular))
+            Engine.shared.log("Shortcuts: refresh network = \(mode.rawValue)")
+            return mode.rawValue
+        }
+        return .result(value: network)
+    }
+}
+
 // Unlike a URL callback into Shortcuts, these actions let a single shortcut
 // own BOTH radio changes. Never throw a preparation error while offline.
 struct NeedsCellularRefreshIntent: AppIntent {

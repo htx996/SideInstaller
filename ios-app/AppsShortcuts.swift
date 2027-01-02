@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import Network
 
 // MARK: - Sideloaded apps and install actions
 //
@@ -143,6 +144,44 @@ struct RefreshAllAppsIntent: AppIntent, ForegroundContinuableIntent {
         }
         let report = try Shortcuts.report(outcome)
         return .result(value: report, dialog: Shortcuts.dialog(report))
+    }
+}
+
+/// Keep Refresh All Apps and its Siri dialog unchanged. An automation needs
+/// only a count, with no names or team identifiers on the lock screen.
+struct WiFiRefreshIntent: AppIntent, ForegroundContinuableIntent {
+    static let title: LocalizedStringResource = "Wi-Fi Auto Refresh"
+    static let description = IntentDescription(
+        "Refresh all eligible apps on Wi-Fi without a completion dialog. Connect Loopback first if the pairing file needs it.",
+        categoryName: "Sideloaded Apps", searchKeywords: ["Wi-Fi", "refresh", "renew", "automatic"])
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        let summary = try await Shortcuts.run("Wi-Fi Auto Refresh") {
+            let engine = Engine.shared
+            await engine.settleNetworkStatus()
+            guard engine.hasPairingFile else {
+                throw ShortcutError(L("Pairing file missing — pairing must run first."))
+            }
+            // Never offer the manual Mobile Data Mode or open a VPN app here.
+            let path = await NetworkStatus.internetPath()
+            guard NetworkStatus.links().wifi, path.status == .satisfied,
+                  !path.usesInterfaceType(.cellular) else {
+                throw ShortcutError(L("SideInstaller connects to this iPhone over Wi-Fi. Join a network, then try again."))
+            }
+            guard engine.deviceReachable else { throw ShortcutError(engine.connectionAdvice) }
+            if !engine.directConnectionAvailable, await engine.wireGuardProblem() != nil {
+                throw ShortcutError(Loopback.notOnMessage(deviceIP: engine.deviceHost,
+                                                          opensDirectly: engine.pairingOpensDirectly))
+            }
+            let outcome = try await Shortcuts.answeringSignIn(for: self) {
+                try await SideloadedAppsManager.shared.refreshForShortcut()
+            }
+            let report = try Shortcuts.report(outcome)
+            engine.log("Shortcuts: Wi-Fi Auto Refresh completed. \(report)")
+            return L("Refreshed %d of %d apps.", outcome.refreshed, outcome.jobs.count)
+        }
+        return .result(value: summary)
     }
 }
 

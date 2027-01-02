@@ -209,6 +209,10 @@ struct SideInstallerShortcuts: AppShortcutsProvider {
                               "Refresh my sideloaded apps with \(.applicationName)"],
                     shortTitle: "Refresh All Apps",
                     systemImageName: "arrow.clockwise")
+        AppShortcut(intent: WiFiRefreshIntent(),
+                    phrases: ["Refresh apps on Wi-Fi with \(.applicationName)"],
+                    shortTitle: "Wi-Fi Auto Refresh",
+                    systemImageName: "wifi")
         AppShortcut(intent: InstallAppIntent(),
                     phrases: ["Install \(\.$app) with \(.applicationName)"],
                     shortTitle: "Install App",
