@@ -157,7 +157,7 @@ struct WiFiRefreshIntent: AppIntent, ForegroundContinuableIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let summary = try await Shortcuts.run("Wi-Fi Auto Refresh") {
+        let result = try await RefreshNotice.run("Wi-Fi Auto Refresh", source: .wifi) {
             let engine = Engine.shared
             await engine.settleNetworkStatus()
             guard engine.hasPairingFile else {
@@ -177,11 +177,11 @@ struct WiFiRefreshIntent: AppIntent, ForegroundContinuableIntent {
             let outcome = try await Shortcuts.answeringSignIn(for: self) {
                 try await SideloadedAppsManager.shared.refreshForShortcut()
             }
-            let report = try Shortcuts.report(outcome)
-            engine.log("Shortcuts: Wi-Fi Auto Refresh completed. \(report)")
-            return L("Refreshed %d of %d apps.", outcome.refreshed, outcome.jobs.count)
+            return try ShortcutRefreshResult(outcome)
         }
-        return .result(value: summary)
+        Engine.shared.log("Shortcuts: Wi-Fi Auto Refresh completed. \(result.report)")
+        await result.notice.post(for: .wifi)
+        return .result(value: result.summary)
     }
 }
 

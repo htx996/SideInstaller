@@ -63,10 +63,8 @@ def workflow(mode, bundle=APP):
         end(check)
         vpn("Disconnect")
     else:
-        summary = app("WiFiRefreshIntent", "Wi-Fi Auto Refresh")
+        app("WiFiRefreshIntent", "Wi-Fi Auto Refresh")
         vpn("Disconnect")
-        add(SYS + "notification", WFNotificationActionTitle="Wi-Fi 自动续签",
-            WFNotificationActionSound=False, WFNotificationActionBody=token(summary))
     end(branch)
     add(SYS + "nothing")
     color = 463140863 if mode == "wifi" else 946986751
@@ -95,7 +93,7 @@ def verify(obj, mode, bundle):
     if mode == "wifi":
         assert not radios and names[4] == bundle + ".WiFiRefreshIntent"
         assert vpn == [2, 5]
-        assert params[6]["WFNotificationActionBody"]["Value"]["attachmentsByRange"]["{0, 1}"]["OutputUUID"] == keys[4]
+        assert SYS + "notification" not in names
     else:
         assert names[4] == bundle + ".NeedsCellularRefreshIntent"
         assert params[5]["WFInput"]["Variable"]["Value"]["OutputUUID"] == keys[4]

@@ -12,7 +12,7 @@
 
 | 快捷指令 | 操作顺序 |
 | --- | --- |
-| Wi-Fi 自动续签 | Get Refresh Network → 如果结果等于 `wifi` → 连接 LocalDevVPN → 等待 2 秒 → Wi-Fi Auto Refresh → 断开 LocalDevVPN → 显示通知（使用 Wi-Fi Auto Refresh 的计数）→ 结束如果 → 无操作 |
+| Wi-Fi 自动续签 | Get Refresh Network → 如果结果等于 `wifi` → 连接 LocalDevVPN → 等待 2 秒 → Wi-Fi Auto Refresh → 断开 LocalDevVPN → 结束如果 → 无操作 |
 | 蜂窝自动续签 | Get Refresh Network → 如果结果等于 `cellular` → 连接 LocalDevVPN → 等待 2 秒 → Needs Cellular Refresh → 如果为真 → 关闭蜂窝数据 → Prepare Cellular Refresh → 打开蜂窝数据 → Finish Cellular Refresh → 结束内层如果 → 断开 LocalDevVPN → 结束外层如果 → 无操作 |
 
 Finish 的 Preparation Result 请选择 Prepare 的输出变量，App 留空续签全部符合条件的应用。网络不可用、连接状态不明或网络不匹配时，模板跳过 VPN 和续签。两条都会在正常结束时断开所选 VPN，即使它原本已连接。若系统报错或中止，检查蜂窝数据及 VPN 是否恢复。两条都不修改 Wi-Fi 开关。
@@ -38,9 +38,9 @@ done
 ## 续签结果
 
 - **Finish Cellular Refresh** 仍返回文本，成功后不再请求显示「完成」对话框。可以保留旧动作的参数。若快捷指令中另有「显示结果」「显示提醒」或「快速查看」，这些操作仍会显示界面。
-- 需要通知时，在 SI Cellular 的设置中打开「蜂窝续签结果通知」，允许 iOS 通知。权限只在设置中申请。通知只显示成功数和总数或失败提示，详情请看活动日志。关闭通知不影响续签。
+- 需要通知时，在 SI Cellular 的设置中打开「Wi-Fi 和蜂窝续签结果通知」，允许 iOS 通知。权限只在设置中申请。通知只显示成功数和总数或失败提示，详情请看活动日志。关闭通知不影响续签。
 - 全部失败仍会向快捷指令报告错误。Apple 登录或权限确认依旧需要本人操作。若快捷指令连第一步都没有执行，SI Cellular 尚未被调用，无法发送结果通知。
-- Wi-Fi 模板通知仅显示计数。需要详细原因时请查看活动日志。
+- Wi-Fi Auto Refresh 和 Finish Cellular Refresh 都由 SI Cellular 发送本地通知。原有通知开关状态会保留。升级后请移除旧快捷指令中的「显示通知」以免重复提醒。网络不匹配时模板跳过续签，不会发送结果通知。
 
 ## 异常与验收
 

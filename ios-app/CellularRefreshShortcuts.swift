@@ -36,7 +36,7 @@ struct NeedsCellularRefreshIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
-        let needsPreparation = try await CellularRefreshNotice.run("Needs Cellular Refresh") {
+        let needsPreparation = try await RefreshNotice.run("Needs Cellular Refresh", source: .cellular) {
             let engine = Engine.shared
             await engine.settleNetworkStatus()
             let links = NetworkStatus.links()
@@ -100,16 +100,16 @@ struct FinishCellularRefreshIntent: AppIntent, ForegroundContinuableIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let selection = app.map { Set([$0.id]) }
-        let result = try await CellularRefreshNotice.run("Finish Cellular Refresh") {
+        let result = try await RefreshNotice.run("Finish Cellular Refresh", source: .cellular) {
             try await CellularRefresh.finish(preparation) {
                 let outcome = try await Shortcuts.answeringSignIn(for: self) {
                     try await SideloadedAppsManager.shared.refreshForShortcut(selection)
                 }
-                return try CellularRefreshResult(outcome)
+                return try ShortcutRefreshResult(outcome)
             }
         }
         Engine.shared.log("Shortcuts: Finish Cellular Refresh completed. \(result.report)")
-        await result.notice.post()
+        await result.notice.post(for: .cellular)
         return .result(value: result.report)
     }
 }
@@ -239,7 +239,7 @@ private enum CellularRefresh {
         }
     }
 
-    static func finish(_ result: String, refresh: () async throws -> CellularRefreshResult) async throws -> CellularRefreshResult {
+    static func finish(_ result: String, refresh: () async throws -> ShortcutRefreshResult) async throws -> ShortcutRefreshResult {
         let value = result.trimmingCharacters(in: .whitespacesAndNewlines)
         if let problem = Problem(output: value) { throw error(problem) }
         guard let id = UUID(uuidString: value), let tunnel = session.consume(id) else {

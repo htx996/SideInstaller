@@ -48,11 +48,11 @@ struct ShortcutsTests {
     @Test("Cellular refresh retains the text output without a confirmation dialog")
     func cellularSuccess() throws {
         let outcome = SideloadedAppsManager.RefreshOutcome(jobs: [job("One", .done)])
-        let result = try CellularRefreshResult(outcome)
+        let result = try ShortcutRefreshResult(outcome)
         let expected = try Shortcuts.report(outcome)
         #expect(result.report == expected)
         #expect(result.notice == .completed(refreshed: 1, total: 1))
-        #expect(result.notice.body == L("Refreshed %d of %d apps.", 1, 1))
+        #expect(result.notice.body(for: .cellular) == L("Refreshed %d of %d apps.", 1, 1))
     }
 
     @Test("Only the shortcut and log receive private failure details")
@@ -60,27 +60,56 @@ struct ShortcutsTests {
         let outcome = SideloadedAppsManager.RefreshOutcome(jobs: [
             job("One", .done), job("PrivateApp", .failed("PrivateReason"))
         ])
-        let result = try CellularRefreshResult(outcome)
+        let result = try ShortcutRefreshResult(outcome)
         #expect(result.report.contains("PrivateApp: PrivateReason"))
         #expect(result.notice == .completed(refreshed: 1, total: 2))
-        #expect(!result.notice.body.contains("Private"))
-        #expect(result.notice.body.contains(L("Check the activity log for details.")))
+        #expect(!result.notice.body(for: .cellular).contains("Private"))
+        #expect(result.notice.body(for: .cellular).contains(L("Check the activity log for details.")))
     }
 
     @Test("A failed renewal does not become a successful shortcut result")
     func cellularFailure() {
         let outcome = SideloadedAppsManager.RefreshOutcome(jobs: [job("One", .failed("PrivateReason"))])
-        #expect(throws: ShortcutError.self) { try CellularRefreshResult(outcome) }
-        #expect(CellularRefreshNotice.failed.body == L("Cellular refresh failed. Check the activity log."))
+        #expect(throws: ShortcutError.self) { try ShortcutRefreshResult(outcome) }
+        #expect(RefreshNotice.failed.body(for: .cellular) == L("Cellular refresh failed. Check the activity log."))
+    }
+
+    @Test("Wi-Fi reports the app count with a separate title and the existing opt-in")
+    func wifiSuccess() throws {
+        let outcome = SideloadedAppsManager.RefreshOutcome(jobs: [job("PrivateApp", .done)])
+        let result = try ShortcutRefreshResult(outcome)
+        #expect(RefreshNotice.preference == "cellularRefreshResultNotifications")
+        #expect(RefreshNotice.Source.wifi.title == L("Wi-Fi refresh"))
+        #expect(RefreshNotice.Source.cellular.title == L("Cellular refresh"))
+        #expect(result.notice.body(for: .wifi) == L("Refreshed %d of %d apps.", 1, 1))
+    }
+
+    @Test("Wi-Fi partial success only shows counts and a log hint")
+    func wifiPartial() throws {
+        let outcome = SideloadedAppsManager.RefreshOutcome(jobs: [
+            job("One", .done), job("PrivateApp", .failed("PrivateReason"))
+        ])
+        let result = try ShortcutRefreshResult(outcome)
+        #expect(result.summary == L("Refreshed %d of %d apps.", 1, 2))
+        let body = result.notice.body(for: .wifi)
+        #expect(body == L("Refreshed %d of %d apps.", 1, 2) + " " + L("Check the activity log for details."))
+        #expect(!body.contains("Private"))
+    }
+
+    @Test("Wi-Fi failure stays an error and uses a network-specific safe notification")
+    func wifiFailure() {
+        let outcome = SideloadedAppsManager.RefreshOutcome(jobs: [job("One", .failed("PrivateReason"))])
+        #expect(throws: ShortcutError.self) { try ShortcutRefreshResult(outcome) }
+        #expect(RefreshNotice.failed.body(for: .wifi) == L("Wi-Fi refresh failed. Check the activity log."))
     }
 
     @Test("No notification is attempted without system permission")
     func cellularPermissions() {
-        #expect(!CellularRefreshNotice.canDeliver(.notDetermined))
-        #expect(!CellularRefreshNotice.canDeliver(.denied))
-        #expect(CellularRefreshNotice.canDeliver(.authorized))
-        #expect(CellularRefreshNotice.canDeliver(.provisional))
-        #expect(CellularRefreshNotice.canDeliver(.ephemeral))
+        #expect(!RefreshNotice.canDeliver(.notDetermined))
+        #expect(!RefreshNotice.canDeliver(.denied))
+        #expect(RefreshNotice.canDeliver(.authorized))
+        #expect(RefreshNotice.canDeliver(.provisional))
+        #expect(RefreshNotice.canDeliver(.ephemeral))
     }
 
     @Test("A place handed on keeps its spot and its name")

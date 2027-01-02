@@ -67,10 +67,10 @@ struct SettingsView: View {
                 advancedSection
                 Section {
                     Toggle(L("Cellular refresh in Shortcuts"), isOn: $cellularShortcuts)
-                    if cellularShortcuts { CellularNoticeSettings() }
                 } footer: {
                     Text(L("LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually."))
                 }
+                Section { RefreshNoticeSettings() }
                 logSection
             }
             .sheet(item: $editorTarget) { AccountEditor(target: $0) }
@@ -540,16 +540,16 @@ struct SettingsView: View {
     }
 }
 
-/// The only place a cellular renewal can request notification permission.
-private struct CellularNoticeSettings: View {
+/// The only place a shortcut renewal can request notification permission.
+private struct RefreshNoticeSettings: View {
     @Environment(\.scenePhase) private var phase
-    @AppStorage(CellularRefreshNotice.preference) private var enabled = false
+    @AppStorage(RefreshNotice.preference) private var enabled = false
     @State private var denied = false
     @State private var requesting = false
     @State private var permissionError: String?
 
     var body: some View {
-        Toggle(L("Cellular refresh notifications"), isOn: Binding(
+        Toggle(L("Wi-Fi and cellular refresh notifications"), isOn: Binding(
             get: { enabled && !denied },
             set: { wanted in
                 guard wanted else { enabled = false; return }
@@ -587,7 +587,7 @@ private struct CellularNoticeSettings: View {
             }
             let status = await center.notificationSettings().authorizationStatus
             denied = status == .denied
-            enabled = CellularRefreshNotice.canDeliver(status)
+            enabled = RefreshNotice.canDeliver(status)
         } catch {
             permissionError = error.localizedDescription
         }
