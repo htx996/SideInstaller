@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// The settings sheet: occasional configuration and the activity log, kept out
 /// of the main flow.
@@ -519,25 +520,11 @@ struct SettingsView: View {
 
     // MARK: Activity log
 
-    // The lines are read only in `LogConsole` and `LogHeader`, so a new one
-    // redraws those two and not the rest of Settings.
+    // Keep observations of log entries inside the log section’s child views.
     private var logSection: some View {
         Section {
             LogConsole()
-            HStack {
-                Button {
-                    UIPasteboard.general.string = LogStore.shared.text
-                } label: {
-                    Label(L("Copy"), systemImage: "doc.on.doc")
-                }
-                Spacer()
-                Button(role: .destructive) {
-                    LogStore.shared.clear()
-                } label: {
-                    Label(L("Clear"), systemImage: "trash")
-                }
-            }
-            .font(.subheadline)
+            ActivityLogActions()
             Button { showReport = true } label: {
                 Label(L("Report a problem"), systemImage: "exclamationmark.bubble")
             }
@@ -548,6 +535,63 @@ struct SettingsView: View {
         } footer: {
             Text(L("Adds the messages exchanged with iOS to the log, for tracking down a connection problem. Leave it off otherwise, as they quickly fill the log."))
         }
+    }
+}
+
+/// Keep the file export independent of the system clipboard. Only the
+/// explicit copy button puts a short, single-device excerpt there.
+private struct ActivityLogActions: View {
+    @State private var document: ActivityLogExport?
+    @State private var exporting = false
+    @State private var exportError: String?
+    @State private var copied = false
+
+    var body: some View {
+        let empty = LogStore.shared.lines.isEmpty
+        Button {
+            document = ActivityLogExport(entries: LogStore.shared.lines)
+            exporting = true
+        } label: {
+            Label(L("Export") + " (.txt)", systemImage: "square.and.arrow.up")
+        }
+        .disabled(empty || exporting)
+        .fileExporter(isPresented: $exporting, item: document, contentTypes: [.plainText],
+                      defaultFilename: "SI-Cellular.txt") { result in
+            document = nil
+            if case .failure(let error) = result { exportError = error.localizedDescription }
+        } onCancellation: {
+            document = nil
+        }
+        .alert(L("Error"), isPresented: Binding(get: { exportError != nil },
+                                              set: { if !$0 { exportError = nil } })) {
+            Button(L("OK"), role: .cancel) {}
+        } message: { Text(exportError ?? "") }
+
+        HStack {
+            Button {
+                ActivityLogExport.copyRecent()
+                copied = true
+            } label: {
+                Label(copied ? L("Copied") : L("Copy") + " (≤ 2 KiB)",
+                      systemImage: copied ? "checkmark" : "doc.on.doc")
+            }
+            .disabled(copied)
+            .task(id: copied) {
+                guard copied else { return }
+                try? await Task.sleep(for: .seconds(2))
+                if !Task.isCancelled { copied = false }
+            }
+            Spacer()
+            Button(role: .destructive) {
+                LogStore.shared.clear()
+                copied = false
+            } label: {
+                Label(L("Clear"), systemImage: "trash")
+            }
+        }
+        .buttonStyle(.borderless)
+        .font(.subheadline)
+        .disabled(empty)
     }
 }
 
