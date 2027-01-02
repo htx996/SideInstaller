@@ -14,7 +14,7 @@ final class LogStore {
 
     static let shared = LogStore()
 
-    struct Entry: Identifiable {
+    struct Entry: Identifiable, Sendable {
         let id = UUID()
         let stamp: String
         let text: String
@@ -60,7 +60,7 @@ final class LogStore {
         lines.removeAll()
     }
 
-    /// The whole log as one string, for Copy logs.
+    /// The full log for the Get Activity Log shortcut.
     var text: String {
         lines.map { "\($0.stamp)  \($0.text)" }.joined(separator: "\n")
     }

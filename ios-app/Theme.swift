@@ -495,25 +495,26 @@ enum ErrorHelp {
     }
 }
 
-/// Copies the activity log, the same text as Settings › Activity Log › Copy,
+/// Copies the same bounded excerpt as Settings › Activity Log › Copy,
 /// and says so for a moment.
 struct CopyLogsButton: View {
     @State private var copied = false
 
     var body: some View {
         Button {
-            UIPasteboard.general.string = LogStore.shared.text
+            ActivityLogExport.copyRecent()
             copied = true
             Task {
                 try? await Task.sleep(for: .seconds(2))
                 copied = false
             }
         } label: {
-            Label(copied ? L("Copied") : L("Copy logs"),
+            Label(copied ? L("Copied") : L("Copy logs") + " (≤ 2 KiB)",
                   systemImage: copied ? "checkmark" : "doc.on.doc")
                 .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(SecondaryButtonStyle(), sound: .rise)
+        .disabled(copied || LogStore.shared.lines.isEmpty)
         .animation(.smooth(duration: 0.2), value: copied)
     }
 }

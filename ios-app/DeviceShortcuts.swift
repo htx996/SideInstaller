@@ -207,7 +207,7 @@ struct ShowDeveloperModeIntent: AppIntent, ForegroundContinuableIntent {
 struct GetActivityLogIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Activity Log"
     static let description = IntentDescription(
-        "Gives SideInstaller's activity log as text, the same as Copy in Settings › Activity Log, with your Apple ID, device name and keys left out. Handy when an action fails.",
+        "Gives SideInstaller's activity log as text, with your Apple ID, device name and keys left out. Handy when an action fails.",
         categoryName: "Device",
         searchKeywords: ["log", "debug", "report", "problem"])
 
