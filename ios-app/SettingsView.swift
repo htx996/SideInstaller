@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
+import UserNotifications
 
 /// The settings sheet: occasional configuration and the activity log, kept out
 /// of the main flow.
@@ -66,6 +67,7 @@ struct SettingsView: View {
                 advancedSection
                 Section {
                     Toggle(L("Cellular refresh in Shortcuts"), isOn: $cellularShortcuts)
+                    if cellularShortcuts { CellularNoticeSettings() }
                 } footer: {
                     Text(L("LocalDevVPN only. Restore mobile data immediately after Prepare Cellular Refresh, even if it fails. If interrupted, restore it manually."))
                 }
@@ -534,6 +536,60 @@ struct SettingsView: View {
             LogHeader()
         } footer: {
             Text(L("Adds the messages exchanged with iOS to the log, for tracking down a connection problem. Leave it off otherwise, as they quickly fill the log."))
+        }
+    }
+}
+
+/// The only place a cellular renewal can request notification permission.
+private struct CellularNoticeSettings: View {
+    @Environment(\.scenePhase) private var phase
+    @AppStorage(CellularRefreshNotice.preference) private var enabled = false
+    @State private var denied = false
+    @State private var requesting = false
+    @State private var permissionError: String?
+
+    var body: some View {
+        Toggle(L("Cellular refresh notifications"), isOn: Binding(
+            get: { enabled && !denied },
+            set: { wanted in
+                guard wanted else { enabled = false; return }
+                requesting = true
+                Task { await enable() }
+            }
+        ))
+        .disabled(requesting || denied)
+        .task(id: phase) {
+            guard phase == .active else { return }
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            if !Task.isCancelled { denied = settings.authorizationStatus == .denied }
+        }
+        if denied {
+            Button(L("Allow notifications in Settings")) {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+        }
+        if let permissionError {
+            Text(permissionError).font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    @MainActor
+    private func enable() async {
+        defer { requesting = false }
+        permissionError = nil
+        let center = UNUserNotificationCenter.current()
+        do {
+            let settings = await center.notificationSettings()
+            if settings.authorizationStatus == .notDetermined {
+                _ = try await center.requestAuthorization(options: [.alert, .sound])
+            }
+            let status = await center.notificationSettings().authorizationStatus
+            denied = status == .denied
+            enabled = CellularRefreshNotice.canDeliver(status)
+        } catch {
+            permissionError = error.localizedDescription
         }
     }
 }
