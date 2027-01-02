@@ -6,6 +6,12 @@ import Foundation
 
 let turkishStrings: [String: String] = [
     "Enable cellular refresh in SI Cellular settings first.": "Önce SI Cellular ayarlarında hücresel yenilemeyi açın.",
+    "Apps are already being refreshed. Wait for that refresh to finish.": "Uygulamalar zaten yenileniyor. Yenilemenin bitmesini bekleyin.",
+    "SI Cellular is still reading the app list. Retry when it finishes.": "SI Cellular hâlâ uygulama listesini okuyor. Bittiğinde yeniden deneyin.",
+    "Wait for the pairing file import to finish.": "Eşleme dosyasının içe aktarılmasını bekleyin.",
+    "Return to SI Cellular and finish or cancel Mobile Data Mode first.": "SI Cellular’a dönüp hücresel veri modu işlemini tamamlayın veya iptal edin.",
+    "Another shortcut is preparing the device connection. Let it finish first.": "Başka bir kestirme aygıt bağlantısını hazırlıyor. Tamamlanmasını bekleyin.",
+    "A previous Prepare is waiting for Finish. If interrupted, wait 45 seconds before restarting the shortcut.": "Önceki Prepare işlemi Finish işlemini bekliyor. Yarıda kesildiyse kestirmeyi yeniden başlatmadan önce 45 saniye bekleyin.",
     "Another task is running. Wait for it to finish, then run the whole shortcut.": "Başka bir işlem sürüyor. Bitmesini bekleyin ve kestirmeyi baştan çalıştırın.",
     "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi bağlı. Hücresel kestirmeyi çalıştırmadan önce Wi-Fi bağlantısını kapatın.",
     "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "Eşlenmiş aygıt LocalDevVPN üzerinden yanıt vermedi. Hücresel veriyi geri açıp etkinlik günlüğüne bakın.",

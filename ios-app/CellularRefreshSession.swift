@@ -29,12 +29,30 @@ struct CellularRefreshSession {
     /// error, a device identifier or a user-supplied string.
     enum Problem: String, Error, CaseIterable {
         case disabled, busy, pairing, wifi, vpn, tunnel, interrupted
+        case installing, refreshing, readingApps, importingPairing, mobilePrompt
+        case opening, waitingForFinish
 
         var output: String { "failed:" + rawValue }
 
         init?(output: String) {
             guard output.hasPrefix("failed:") else { return nil }
             self.init(rawValue: String(output.dropFirst("failed:".count)))
+        }
+    }
+
+    /// A read started by the apps page or by the previous run's final
+    /// inventory refresh can outlive that run. Only wait for reads, never
+    /// for a prompt, install or another signing operation while offline.
+    @MainActor
+    static func settledBlocker(until deadline: ContinuousClock.Instant,
+                               poll: Duration = .milliseconds(200),
+                               check: () -> Problem?) async throws -> Problem? {
+        while true {
+            try Task.checkCancellation()
+            guard let problem = check() else { return nil }
+            let now = ContinuousClock.now
+            guard problem == .readingApps, now < deadline else { return problem }
+            try await Task.sleep(for: min(poll, now.duration(to: deadline)))
         }
     }
 
@@ -47,12 +65,17 @@ struct CellularRefreshSession {
 
     private var phase = Phase.idle
 
-    mutating func begin(now: ContinuousClock.Instant = .now) -> UUID? {
+    func conflict(now: ContinuousClock.Instant = .now) -> Problem? {
         switch phase {
-        case .idle: break
-        case .ready(_, _, let deadline) where now >= deadline: break
-        default: return nil
+        case .idle: return nil
+        case .opening: return .opening
+        case .ready(_, _, let deadline): return now < deadline ? .waitingForFinish : nil
+        case .refreshing: return .refreshing
         }
+    }
+
+    mutating func begin(now: ContinuousClock.Instant = .now) -> UUID? {
+        guard conflict(now: now) == nil else { return nil }
         let id = UUID()
         phase = .opening(id)
         return id

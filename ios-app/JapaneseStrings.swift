@@ -6,6 +6,12 @@ import Foundation
 
 let japaneseStrings: [String: String] = [
     "Enable cellular refresh in SI Cellular settings first.": "SI Cellular の設定でモバイル通信での更新を有効にしてください。",
+    "Apps are already being refreshed. Wait for that refresh to finish.": "アプリを更新中です。完了するまでお待ちください。",
+    "SI Cellular is still reading the app list. Retry when it finishes.": "SI Cellular がアプリ一覧を読み込んでいます。完了後に再試行してください。",
+    "Wait for the pairing file import to finish.": "ペアリングファイルの読み込みが完了するまでお待ちください。",
+    "Return to SI Cellular and finish or cancel Mobile Data Mode first.": "SI Cellular に戻り、モバイルデータ通信モードの操作を完了するかキャンセルしてください。",
+    "Another shortcut is preparing the device connection. Let it finish first.": "別のショートカットがデバイスへの接続を準備中です。完了するまでお待ちください。",
+    "A previous Prepare is waiting for Finish. If interrupted, wait 45 seconds before restarting the shortcut.": "前回の Prepare が Finish を待っています。中断した場合は 45 秒待ってからショートカットを再実行してください。",
     "Another task is running. Wait for it to finish, then run the whole shortcut.": "別の処理が実行中です。終了後にショートカットを最初から実行してください。",
     "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi に接続されています。モバイル通信のショートカットを実行する前に Wi-Fi をオフにしてください。",
     "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "ペアリング済みのデバイスが LocalDevVPN 経由で応答しません。モバイル通信を復元し、アクティビティログを確認してください。",

@@ -20,7 +20,7 @@ struct NeedsCellularRefreshIntent: AppIntent {
                 wifi: links.wifi, direct: engine.directConnectionAvailable, mobile: links.mobileData,
                 localVPN: CellularRefresh.localVPN, allowed: CellularRefresh.allowed)
             if route == .normal { return false }
-            try CellularRefresh.check()
+            try await CellularRefresh.check(stage: "preflight", starting: true)
             guard route == .cellular else { throw CellularRefresh.offline }
             return true
         }
@@ -109,6 +109,13 @@ private enum CellularRefresh {
         switch problem {
         case .disabled: return ShortcutError(L("Enable cellular refresh in SI Cellular settings first."))
         case .busy: return ShortcutError(L("Another task is running. Wait for it to finish, then run the whole shortcut."))
+        case .installing: return ShortcutError(L("An install is already running. Wait for it to finish, then try again."))
+        case .refreshing: return ShortcutError(L("Apps are already being refreshed. Wait for that refresh to finish."))
+        case .readingApps: return ShortcutError(L("SI Cellular is still reading the app list. Retry when it finishes."))
+        case .importingPairing: return ShortcutError(L("Wait for the pairing file import to finish."))
+        case .mobilePrompt: return ShortcutError(L("Return to SI Cellular and finish or cancel Mobile Data Mode first."))
+        case .opening: return ShortcutError(L("Another shortcut is preparing the device connection. Let it finish first."))
+        case .waitingForFinish: return ShortcutError(L("A previous Prepare is waiting for Finish. If interrupted, wait 45 seconds before restarting the shortcut."))
         case .pairing: return ShortcutError(L("Pairing file missing — pairing must run first."))
         case .wifi: return ShortcutError(L("Wi-Fi is still connected. Turn it off before running the cellular shortcut."))
         case .vpn: return ShortcutError(L("LocalDevVPN isn't connected. Connect it, then try again."))
@@ -117,25 +124,56 @@ private enum CellularRefresh {
         }
     }
 
-    static func blocker() -> Problem? {
+    static func blocker(starting: Bool) -> Problem? {
         let engine = Engine.shared
         let apps = SideloadedAppsManager.shared
         if !allowed { return .disabled }
-        if engine.isRunning || apps.isRefreshing || apps.isWorking || engine.isImportingPairing ||
-            MobileDataMode.shared.prompt != nil { return .busy }
+        if starting, let conflict = session.conflict() { return conflict }
+        if engine.isRunning { return .installing }
+        if engine.isImportingPairing { return .importingPairing }
+        // The "you can turn Airplane Mode off" notice owns no device work.
+        if let prompt = MobileDataMode.shared.prompt, prompt != .canTurnOff { return .mobilePrompt }
+        if apps.isRefreshing { return .refreshing }
         if !engine.hasPairingFile { return .pairing }
+        if apps.isWorking { return .readingApps }
         return nil
     }
 
-    static func check() throws {
-        try Shortcuts.requireNoInstall()
-        if let problem = blocker() { throw error(problem) }
+    static func waitForAccess(stage: String, starting: Bool,
+                              until deadline: ContinuousClock.Instant) async throws {
+        var waiting = false
+        let problem = try await CellularRefreshSession.settledBlocker(until: deadline) {
+            let reason = blocker(starting: starting)
+            if reason == .readingApps && !waiting {
+                waiting = true
+                Engine.shared.log("Cellular refresh: \(stage) waiting for app inventory.")
+            }
+            return reason
+        }
+        // A different main-actor task can resume across any suspension.
+        if let reason = problem ?? blocker(starting: starting) {
+            Engine.shared.log("Cellular refresh: \(stage) blocked (\(reason.rawValue)).")
+            throw reason
+        }
+        if waiting { Engine.shared.log("Cellular refresh: \(stage) app inventory released.") }
+    }
+
+    static func check(stage: String, starting: Bool) async throws {
+        do {
+            try await waitForAccess(stage: stage, starting: starting,
+                                    until: ContinuousClock.now.advanced(by: .seconds(4)))
+        } catch let problem as Problem {
+            throw error(problem)
+        }
         guard localVPN else { throw error(.vpn) }
     }
 
     static func prepare() async throws -> String {
-        if let problem = blocker() { throw problem }
-        guard let id = session.begin() else { throw Problem.busy }
+        // Both checks share one allowance, so the radio is not left off for
+        // two full waits. Never replace a pending token or interrupt a signer.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(4))
+        try await waitForAccess(stage: "prepare", starting: true, until: deadline)
+        guard let id = session.begin() else { throw session.conflict() ?? Problem.busy }
         do {
             let start = ContinuousClock.now
             var previous: String?
@@ -159,7 +197,7 @@ private enum CellularRefresh {
                 }
                 break
             }
-            if let problem = blocker() { throw problem }
+            try await waitForAccess(stage: "before tunnel", starting: false, until: deadline)
             let tunnel = await Engine.shared.prepareCellularTunnel()
             try Task.checkCancellation()
             guard allowed else { throw Problem.disabled }
@@ -197,7 +235,7 @@ private enum CellularRefresh {
             guard .now < deadline else { throw (localVPN ? offline : error(.vpn)) }
             try await Task.sleep(for: .milliseconds(250))
         }
-        try check()
+        try await check(stage: "finish", starting: false)
         return try await CellularRefreshSession.$requiredTunnel.withValue(tunnel) {
             try await refresh()
         }

@@ -6,6 +6,12 @@ import Foundation
 
 let chineseStrings: [String: String] = [
     "Enable cellular refresh in SI Cellular settings first.": "请先在 SI Cellular 设置中打开“允许快捷指令通过蜂窝网络续签”。",
+    "Apps are already being refreshed. Wait for that refresh to finish.": "已有续签正在进行，请等它结束后再试。",
+    "SI Cellular is still reading the app list. Retry when it finishes.": "SI Cellular 仍在读取应用列表，请等读取完成后再试。",
+    "Wait for the pairing file import to finish.": "正在导入配对文件，请等导入完成后再试。",
+    "Return to SI Cellular and finish or cancel Mobile Data Mode first.": "请先回到 SI Cellular，完成或取消 App 内的蜂窝数据模式操作。",
+    "Another shortcut is preparing the device connection. Let it finish first.": "另一条快捷指令正在准备设备连接，请等它完成后再试。",
+    "A previous Prepare is waiting for Finish. If interrupted, wait 45 seconds before restarting the shortcut.": "上一次 Prepare 正在等待 Finish。若已中断，请等 45 秒再从头运行快捷指令。",
     "Another task is running. Wait for it to finish, then run the whole shortcut.": "有其他任务正在运行。请等它结束后从头运行快捷指令。",
     "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi 仍处于连接状态。请关闭 Wi-Fi 后再运行蜂窝续签快捷指令。",
     "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "配对设备未通过 LocalDevVPN 响应。请恢复蜂窝数据并查看活动日志。",

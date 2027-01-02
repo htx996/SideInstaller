@@ -6,6 +6,12 @@ import Foundation
 
 let vietnameseStrings: [String: String] = [
     "Enable cellular refresh in SI Cellular settings first.": "Bật gia hạn bằng dữ liệu di động trong cài đặt SI Cellular.",
+    "Apps are already being refreshed. Wait for that refresh to finish.": "Ứng dụng đang được gia hạn. Hãy đợi quá trình này kết thúc.",
+    "SI Cellular is still reading the app list. Retry when it finishes.": "SI Cellular vẫn đang đọc danh sách ứng dụng. Hãy thử lại khi đọc xong.",
+    "Wait for the pairing file import to finish.": "Hãy đợi quá trình nhập tệp ghép đôi kết thúc.",
+    "Return to SI Cellular and finish or cancel Mobile Data Mode first.": "Quay lại SI Cellular để hoàn thành hoặc hủy thao tác trong chế độ dữ liệu di động.",
+    "Another shortcut is preparing the device connection. Let it finish first.": "Một phím tắt khác đang chuẩn bị kết nối thiết bị. Hãy đợi đến khi hoàn tất.",
+    "A previous Prepare is waiting for Finish. If interrupted, wait 45 seconds before restarting the shortcut.": "Thao tác Prepare trước đó đang chờ Finish. Nếu bị gián đoạn, hãy đợi 45 giây rồi chạy lại phím tắt từ đầu.",
     "Another task is running. Wait for it to finish, then run the whole shortcut.": "Một tác vụ khác đang chạy. Hãy đợi tác vụ kết thúc rồi chạy lại toàn bộ phím tắt.",
     "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi vẫn đang kết nối. Hãy tắt Wi-Fi trước khi chạy phím tắt dữ liệu di động.",
     "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "Thiết bị đã ghép đôi không phản hồi qua LocalDevVPN. Hãy bật lại dữ liệu di động và xem nhật ký hoạt động.",

@@ -7,6 +7,12 @@ import Foundation
 
 let koreanStrings: [String: String] = [
     "Enable cellular refresh in SI Cellular settings first.": "SI Cellular 설정에서 셀룰러 갱신을 켜세요.",
+    "Apps are already being refreshed. Wait for that refresh to finish.": "이미 앱을 갱신하고 있습니다. 완료될 때까지 기다리세요.",
+    "SI Cellular is still reading the app list. Retry when it finishes.": "SI Cellular에서 앱 목록을 읽고 있습니다. 완료 후 다시 시도하세요.",
+    "Wait for the pairing file import to finish.": "페어링 파일 가져오기가 끝날 때까지 기다리세요.",
+    "Return to SI Cellular and finish or cancel Mobile Data Mode first.": "SI Cellular로 돌아가 셀룰러 데이터 모드 작업을 완료하거나 취소하세요.",
+    "Another shortcut is preparing the device connection. Let it finish first.": "다른 단축어가 기기 연결을 준비하고 있습니다. 완료될 때까지 기다리세요.",
+    "A previous Prepare is waiting for Finish. If interrupted, wait 45 seconds before restarting the shortcut.": "이전 Prepare가 Finish를 기다리고 있습니다. 중단했다면 45초 후 단축어를 처음부터 실행하세요.",
     "Another task is running. Wait for it to finish, then run the whole shortcut.": "다른 작업이 실행 중입니다. 작업이 끝나면 단축어를 처음부터 실행하세요.",
     "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Wi-Fi가 연결되어 있습니다. 셀룰러 단축어를 실행하기 전에 Wi-Fi를 끄세요.",
     "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "페어링된 기기가 LocalDevVPN을 통해 응답하지 않았습니다. 셀룰러 데이터를 다시 켜고 활동 로그를 확인하세요.",

@@ -4,6 +4,12 @@ import Foundation
 
 let italianStrings: [String: String] = [
     "Enable cellular refresh in SI Cellular settings first.": "Abilita il rinnovo tramite rete cellulare nelle impostazioni di SI Cellular.",
+    "Apps are already being refreshed. Wait for that refresh to finish.": "È già in corso un rinnovo. Attendi che finisca.",
+    "SI Cellular is still reading the app list. Retry when it finishes.": "SI Cellular sta ancora leggendo l’elenco delle app. Riprova al termine.",
+    "Wait for the pairing file import to finish.": "Attendi la fine dell’importazione del file di abbinamento.",
+    "Return to SI Cellular and finish or cancel Mobile Data Mode first.": "Torna in SI Cellular e completa o annulla la modalità dati cellulare.",
+    "Another shortcut is preparing the device connection. Let it finish first.": "Un altro comando rapido sta preparando la connessione al dispositivo. Attendi che finisca.",
+    "A previous Prepare is waiting for Finish. If interrupted, wait 45 seconds before restarting the shortcut.": "Un’azione Prepare precedente è in attesa di Finish. In caso di interruzione, attendi 45 secondi prima di riavviare il comando rapido.",
     "Another task is running. Wait for it to finish, then run the whole shortcut.": "È in corso un’altra attività. Attendi la fine, poi esegui di nuovo l’intero comando rapido.",
     "Wi-Fi is still connected. Turn it off before running the cellular shortcut.": "Il Wi-Fi è ancora connesso. Disattivalo prima di eseguire il comando rapido su rete cellulare.",
     "The paired device did not respond through LocalDevVPN. Restore mobile data and check the activity log.": "Il dispositivo abbinato non ha risposto tramite LocalDevVPN. Riattiva i dati cellulare e controlla il registro attività.",
